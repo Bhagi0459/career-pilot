@@ -25,6 +25,20 @@
   --color-neutral: #374151;
   --color-neutral-bg: #e5e7eb;
 
+  // Glassmorphism tokens. --glass-bg is deliberately translucent (not opaque) - it's the
+  // background every frosted card/panel uses together with `backdrop-filter: blur(...)`, so the
+  // colored mesh behind it (--mesh-1/2/3, used on <body>) shows through, softened. --glass-border
+  // is a light rim that catches the "edge of glass" highlight glassmorphism is named for.
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-blur: 20px;
+
+  --mesh-1: rgba(99, 102, 241, 0.14);
+  --mesh-2: rgba(236, 72, 153, 0.10);
+  --mesh-3: rgba(45, 212, 191, 0.10);
+
+  --color-accent-glow: rgba(99, 102, 241, 0.45);
+
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -68,6 +82,16 @@
   --color-neutral: #cbd5e1;
   --color-neutral-bg: rgba(203, 213, 225, 0.12);
 
+  // Dark glass is a lit pane, not a frosted-white one - lower opacity fill, a faint light rim
+  // rather than a shadowed one, and stronger mesh glows since colored light reads more clearly
+  // against a near-black background than a light one.
+  --glass-bg: rgba(23, 26, 35, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --mesh-1: rgba(129, 140, 248, 0.22);
+  --mesh-2: rgba(244, 114, 182, 0.14);
+  --mesh-3: rgba(45, 212, 191, 0.14);
+  --color-accent-glow: rgba(129, 140, 248, 0.55);
+
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
@@ -83,9 +107,18 @@ body {
   margin: 0;
 }
 
+// Three soft, fixed color blobs behind the whole app - the entire reason a frosted/blurred card
+// reads as "glass" rather than just "translucent gray" is that there's something colorful behind
+// it worth blurring. `background-attachment: fixed` keeps the blobs anchored to the viewport
+// rather than the (much taller) document, so they don't repeat or shift oddly as pages scroll.
 body {
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  background: var(--color-bg);
+  background:
+    radial-gradient(at 12% 8%, var(--mesh-1) 0, transparent 45%),
+    radial-gradient(at 88% 15%, var(--mesh-2) 0, transparent 45%),
+    radial-gradient(at 45% 95%, var(--mesh-3) 0, transparent 50%),
+    var(--color-bg);
+  background-attachment: fixed;
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
 }
@@ -184,11 +217,22 @@ a {
 }
 
 .card {
-  background: var(--color-surface);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--glass-border);
   padding: var(--space-lg);
+}
+
+// backdrop-filter has no effect on browsers that don't support it - falling back to the glass
+// token's own translucency over a plain body background would look muddy rather than frosted, so
+// those browsers get a fully opaque card instead (feature-detected, not browser-sniffed).
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card {
+    background: var(--color-surface);
+  }
 }
 
 .form-card {
@@ -230,21 +274,26 @@ a {
 }
 
 .btn-primary {
-  background: var(--color-accent);
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-hover));
   color: #fff;
+  box-shadow: 0 4px 18px -4px var(--color-accent-glow);
 
   &:hover:not(:disabled) {
-    background: var(--color-accent-hover);
+    box-shadow: 0 6px 24px -2px var(--color-accent-glow);
+    filter: brightness(1.06);
   }
 }
 
 .btn-secondary {
-  background: var(--color-surface);
-  border-color: var(--color-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border-color: var(--glass-border);
   color: var(--color-text);
 
   &:hover:not(:disabled) {
-    background: var(--color-bg);
+    background: var(--color-accent-bg);
+    border-color: var(--color-accent);
   }
 }
 
@@ -607,17 +656,30 @@ table.data-table {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(160deg, #14172b 0%, #1f2344 55%, #2a2f5c 100%);
+  background:
+    radial-gradient(at 20% 20%, rgba(129, 140, 248, 0.35) 0, transparent 45%),
+    radial-gradient(at 85% 10%, rgba(244, 114, 182, 0.22) 0, transparent 45%),
+    radial-gradient(at 60% 90%, rgba(45, 212, 191, 0.2) 0, transparent 50%),
+    linear-gradient(160deg, #14172b 0%, #1f2344 55%, #2a2f5c 100%);
   padding: var(--space-lg);
 }
 
 .auth-card {
   width: 100%;
   max-width: 400px;
-  background: var(--color-surface);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   padding: var(--space-xl);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .auth-card {
+    background: var(--color-surface);
+  }
 }
 
 .auth-logo {
