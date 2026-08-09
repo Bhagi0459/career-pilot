@@ -129,3 +129,40 @@ This is not a bug in the project — it's a security control on that specific ma
 a binary it hasn't "seen" before. It has always cleared up either by retrying the build/run a few
 times, or (when it didn't clear on its own) by restarting the machine. It is not something to
 work around by disabling the security feature itself.
+
+## A real incident: the backend crash-looping on Render (fixed)
+
+For a while, the backend would intermittently become completely unreachable — every request,
+including login, would just hang or fail, sometimes for several minutes at a stretch. Render's
+event log showed the instance repeatedly "exiting with status 139" and auto-restarting, and the
+actual application log at the moment of each crash showed the real cause:
+
+```
+Unhandled exception. System.IO.IOException: The configured user limit (128) on the number of
+inotify instances has been reached, or the per-process limit on the number of open file
+descriptors has been reached.
+   at System.IO.FileSystemWatcher.StartRaisingEvents()
+   ...
+   at Microsoft.AspNetCore.Builder.WebApplication.CreateBuilder(String[] args)
+```
+
+**Root cause:** `WebApplication.CreateBuilder(args)` wires up `appsettings.json` and
+`appsettings.{Environment}.json` with `reloadOnChange: true` by default — meant for local
+development, where editing the config file while the app is running should pick up the change
+live. On Linux, that "watch for changes" behavior is implemented with `inotify`, a kernel resource
+with a small default quota (128) *per user*. Render's container never actually needs live
+config-reloading — `appsettings.json` is baked into the image at build time and is never edited
+while the container runs — but the app was requesting the watch anyway, on every single startup.
+Every restart (a crash, a redeploy, or just waking back up after the free tier's sleep) could
+leave old watches behind without cleanly releasing them, and once the quota filled up, the app
+crashed on its *very next* startup attempt with the exception above — before it could even open a
+port. Render kept auto-retrying, hit the same already-exhausted quota, and crashed again, which is
+why it sometimes took several minutes to clear on its own.
+
+**Fix:** in `Program.cs`, right after `WebApplication.CreateBuilder(args)`, both JSON configuration
+sources are replaced in place (same position in the source list, so environment variables and
+user secrets still override them exactly as before) with equivalent sources that have
+`ReloadOnChange` set to `false`. No watch is ever registered, so the quota can't be exhausted by
+this app's own restarts. Verified locally (config still resolves correctly from user secrets,
+`dotnet test`'s 31 tests still pass) and confirmed the underlying mechanism is fixed at the root,
+not just made less likely.

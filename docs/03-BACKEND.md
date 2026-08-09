@@ -32,6 +32,25 @@ This creates a "builder" object — think of it as a shopping list you fill in b
 actually starts. Nothing is running yet.
 
 ```csharp
+var configSources = builder.Configuration.Sources;
+for (var i = 0; i < configSources.Count; i++)
+{
+    if (configSources[i] is JsonConfigurationSource { ReloadOnChange: true } jsonSource)
+    {
+        configSources[i] = new JsonConfigurationSource { ..., ReloadOnChange = false };
+    }
+}
+```
+`CreateBuilder` sets up `appsettings.json` to watch itself for live edits (`reloadOnChange: true`)
+by default, which on Linux costs a scarce OS resource (an `inotify` watch) for a feature this app
+never uses — the container's config file never changes while it's running. Left alone, that
+default caused a real production incident on Render: restarts left old watches behind, the
+watch quota eventually filled up, and the app started crashing on every subsequent boot. This
+loop replaces both JSON sources in place - same position in the list, so environment variables and
+user secrets still take priority over them exactly as before - with equivalent ones that don't
+register a watch. Full story in [07-DEPLOYMENT.md](./07-DEPLOYMENT.md).
+
+```csharp
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(...);
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
