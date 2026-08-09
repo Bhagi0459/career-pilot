@@ -1,0 +1,16 @@
+<span class="sr-only" role="status">Loading…</span>
+<div class="card" aria-hidden="true">
+  <table class="data-table skeleton-table">
+    <tbody>
+      @for (row of rowIndexes; track row) {
+        <tr>
+          @for (col of columnIndexes; track col) {
+            <td>
+              <span class="skeleton" [style.width]="widthFor(col)"></span>
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

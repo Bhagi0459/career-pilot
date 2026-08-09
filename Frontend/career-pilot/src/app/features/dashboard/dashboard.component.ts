@@ -7,7 +7,6 @@ import { ApplicationStatus } from '../../shared/models';
 import { StatCardComponent } from '../../shared/components/stat-card/stat-card.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
-import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
 import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
 
 const RADIUS = 58; // Must match the <circle r="58"> in the template.
@@ -31,7 +30,7 @@ interface ChartSegment {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, StatCardComponent, StatusBadgeComponent, EmptyStateComponent, LoadingSpinnerComponent, TimeAgoPipe],
+  imports: [RouterLink, StatCardComponent, StatusBadgeComponent, EmptyStateComponent, TimeAgoPipe],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })

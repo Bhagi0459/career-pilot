@@ -38,7 +38,7 @@
 }
 
 @if (loading()) {
-  <app-loading-spinner />
+  <app-skeleton-table [columns]="5" />
 } @else if (result().items.length === 0) {
   <app-empty-state title="No interviews found" message="Try adjusting your filters, or add an interview linked to one of your applications.">
     <a routerLink="/interviews/new" class="btn btn-primary">+ Add Interview</a>

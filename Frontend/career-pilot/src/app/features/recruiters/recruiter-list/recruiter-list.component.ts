@@ -8,7 +8,7 @@ import { RecruitersService } from '../recruiters.service';
 import { CompaniesService } from '../../companies/companies.service';
 import { PagedResult, Recruiter } from '../../../shared/models';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
-import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
+import { SkeletonTableComponent } from '../../../shared/components/skeleton-table/skeleton-table.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { resolveApiErrorMessage } from '../../../shared/utils/api-error.util';
 
@@ -20,7 +20,7 @@ const ROW_LEAVE_ANIMATION_MS = 200;
 @Component({
   selector: 'app-recruiter-list',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, EmptyStateComponent, LoadingSpinnerComponent, ConfirmDialogComponent],
+  imports: [ReactiveFormsModule, RouterLink, EmptyStateComponent, SkeletonTableComponent, ConfirmDialogComponent],
   templateUrl: './recruiter-list.component.html',
   styleUrl: './recruiter-list.component.scss'
 })

@@ -7,7 +7,7 @@ import { Observable, catchError, debounceTime, distinctUntilChanged, of, switchM
 import { FollowUpsService } from '../follow-ups.service';
 import { FollowUp, PagedResult } from '../../../shared/models';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
-import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
+import { SkeletonTableComponent } from '../../../shared/components/skeleton-table/skeleton-table.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 import { TimeAgoPipe } from '../../../shared/pipes/time-ago.pipe';
@@ -27,7 +27,7 @@ const ROW_LEAVE_ANIMATION_MS = 200;
     ReactiveFormsModule,
     RouterLink,
     EmptyStateComponent,
-    LoadingSpinnerComponent,
+    SkeletonTableComponent,
     ConfirmDialogComponent,
     StatusBadgeComponent,
     TimeAgoPipe

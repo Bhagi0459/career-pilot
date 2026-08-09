@@ -1,3 +1,49 @@
+// Mirrors the real stat-card's internal spacing (see stat-card.component.scss) closely enough
+// that swapping the skeleton for the real `<app-stat-card>` once data arrives doesn't visibly
+// jump. Uses the plain global .card class rather than .stat-card, since .stat-card's own glass/
+// glow styling is scoped to StatCardComponent's template and wouldn't apply to a lookalike <div>
+// here.
+.skeleton-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-stat-label {
+  width: 70%;
+  height: 11px;
+}
+
+.skeleton-stat-value {
+  width: 40%;
+  height: 26px;
+}
+
+.skeleton-heading {
+  width: 45%;
+  height: 16px;
+  margin-bottom: var(--space-md);
+}
+
+.skeleton-donut-wrap {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-md) 0;
+}
+
+.skeleton-donut {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+}
+
+.skeleton-row {
+  display: block;
+  width: 100%;
+  height: 38px;
+  margin-bottom: var(--space-xs);
+}
+
 // Exactly 4 cards (chart, recent applications, upcoming interviews, upcoming follow-ups) - a
 // 2x2 grid means every row is always full, unlike a 3-column layout where the 4th card drops
 // to a new row on its own, leaving two empty cells beside it. `align-items: stretch` (the grid

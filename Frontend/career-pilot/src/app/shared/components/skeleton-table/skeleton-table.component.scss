@@ -1,0 +1,10 @@
+// Reuses table.data-table's own padding/border rules from styles.scss (same class), so the
+// skeleton's row height and spacing already matches the real table exactly - only the cell
+// *content* (a shimmering bar instead of text) differs.
+.skeleton-table td {
+  vertical-align: middle;
+}
+
+.skeleton-table .skeleton {
+  height: 14px;
+}

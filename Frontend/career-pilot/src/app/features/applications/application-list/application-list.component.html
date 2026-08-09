@@ -53,7 +53,7 @@
 }
 
 @if (loading()) {
-  <app-loading-spinner />
+  <app-skeleton-table [columns]="6" />
 } @else if (result().items.length === 0) {
   <app-empty-state title="No applications found" message="Try adjusting your filters, or add your first application.">
     <a routerLink="/applications/new" class="btn btn-primary">+ Add Application</a>

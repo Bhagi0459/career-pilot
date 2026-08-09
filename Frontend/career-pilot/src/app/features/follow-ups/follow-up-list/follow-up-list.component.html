@@ -35,7 +35,7 @@
 }
 
 @if (loading()) {
-  <app-loading-spinner />
+  <app-skeleton-table [columns]="5" />
 } @else if (result().items.length === 0) {
   <app-empty-state title="No follow-ups found" message="Try adjusting your filters, or add a reminder linked to one of your applications.">
     <a routerLink="/follow-ups/new" class="btn btn-primary">+ Add Follow-up</a>

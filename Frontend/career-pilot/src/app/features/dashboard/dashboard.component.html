@@ -11,7 +11,32 @@
 }
 
 @if (loading()) {
-  <app-loading-spinner />
+  <span class="sr-only" role="status">Loading…</span>
+  <div class="stats-grid" aria-hidden="true">
+    @for (i of [1, 2, 3, 4, 5]; track i) {
+      <div class="card skeleton-stat-card">
+        <span class="skeleton skeleton-stat-label"></span>
+        <span class="skeleton skeleton-stat-value"></span>
+      </div>
+    }
+  </div>
+
+  <div class="dashboard-grid" aria-hidden="true">
+    <div class="card chart-card">
+      <span class="skeleton skeleton-heading"></span>
+      <div class="skeleton-donut-wrap">
+        <span class="skeleton skeleton-donut"></span>
+      </div>
+    </div>
+    @for (i of [1, 2, 3]; track i) {
+      <div class="card">
+        <span class="skeleton skeleton-heading"></span>
+        @for (j of [1, 2, 3]; track j) {
+          <span class="skeleton skeleton-row"></span>
+        }
+      </div>
+    }
+  </div>
 } @else {
   <div class="stats-grid">
     <app-stat-card label="Total Applications" [value]="totalCount()" accent="purple" />
