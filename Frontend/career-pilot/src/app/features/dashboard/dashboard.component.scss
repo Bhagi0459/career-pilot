@@ -1,8 +1,13 @@
+// Exactly 4 cards (chart, recent applications, upcoming interviews, upcoming follow-ups) - a
+// 2x2 grid means every row is always full, unlike a 3-column layout where the 4th card drops
+// to a new row on its own, leaving two empty cells beside it. `align-items: stretch` (the grid
+// default, made explicit here) matches each row's two cards to the same height, rather than each
+// sitting at its own natural height and leaving a ragged bottom edge where the shorter one ends.
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: var(--space-lg);
-  align-items: start;
+  align-items: stretch;
 
   > * {
     animation: fadeInUp 0.3s ease both;
@@ -14,20 +19,35 @@
     }
   }
 
-  @media (max-width: 1100px) {
-    grid-template-columns: 1fr 1fr;
-
-    .chart-card {
-      grid-column: 1 / -1;
-    }
-  }
-
   @media (max-width: 700px) {
     grid-template-columns: 1fr;
+  }
+}
 
-    .chart-card {
-      grid-column: auto;
-    }
+// The chart card's natural content (a compact donut + legend) is shorter than a 5-row list card
+// next to it. Now that the row stretches both cards to match height, center the chart content
+// (and the empty-state, when there's no data yet) in whatever extra space that leaves, instead of
+// it sitting pinned to the top with a dead gap below it.
+.chart-card {
+  display: flex;
+  flex-direction: column;
+
+  .chart-wrapper {
+    // Row direction is unchanged (still lays the donut and legend out side by side) - flex: 1
+    // just lets it grow into the extra height, and its own existing align-items: center then
+    // centers that row vertically within it.
+    flex: 1;
+  }
+
+  app-empty-state {
+    // Column direction here (not the chart-wrapper's row) so align-items defaults to stretch,
+    // keeping the empty-state block at full card width - required for its own internal
+    // text-align: center to actually have room to center within, rather than shrinking to fit
+    // its content and making that centering a no-op.
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 }
 
