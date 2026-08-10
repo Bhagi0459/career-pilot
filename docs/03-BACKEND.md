@@ -26,29 +26,24 @@ it top to bottom tells you almost everything about how the app is configured, so
 it in the order it actually executes.
 
 ```csharp
-var builder = WebApplication.CreateBuilder(args);
-```
-This creates a "builder" object — think of it as a shopping list you fill in before the app
-actually starts. Nothing is running yet.
+Environment.SetEnvironmentVariable("DOTNET_hostBuilder:reloadConfigOnChange", "false");
 
-```csharp
-var configSources = builder.Configuration.Sources;
-for (var i = 0; i < configSources.Count; i++)
-{
-    if (configSources[i] is JsonConfigurationSource { ReloadOnChange: true } jsonSource)
-    {
-        configSources[i] = new JsonConfigurationSource { ..., ReloadOnChange = false };
-    }
-}
+var builder = WebApplication.CreateBuilder(args);
 ```
 `CreateBuilder` sets up `appsettings.json` to watch itself for live edits (`reloadOnChange: true`)
 by default, which on Linux costs a scarce OS resource (an `inotify` watch) for a feature this app
 never uses — the container's config file never changes while it's running. Left alone, that
 default caused a real production incident on Render: restarts left old watches behind, the
-watch quota eventually filled up, and the app started crashing on every subsequent boot. This
-loop replaces both JSON sources in place - same position in the list, so environment variables and
-user secrets still take priority over them exactly as before - with equivalent ones that don't
-register a watch. Full story in [07-DEPLOYMENT.md](./07-DEPLOYMENT.md).
+watch quota eventually filled up, and the app started crashing on every subsequent boot. The
+`reloadConfigOnChange` switch has to be set *before* `CreateBuilder(args)` runs, not after —
+`CreateBuilder` registers the watch as part of its own internal setup, before it even returns, so
+anything done to `builder.Configuration.Sources` afterward is too late to stop that first watch
+from being created. Setting the environment variable ahead of the call disables `reloadOnChange`
+before the default sources are ever added, so no watch gets registered in the first place. Full
+story in [07-DEPLOYMENT.md](./07-DEPLOYMENT.md).
+
+This creates a "builder" object — think of it as a shopping list you fill in before the app
+actually starts. Nothing is running yet.
 
 ```csharp
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")

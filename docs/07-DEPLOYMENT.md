@@ -159,10 +159,27 @@ crashed on its *very next* startup attempt with the exception above — before i
 port. Render kept auto-retrying, hit the same already-exhausted quota, and crashed again, which is
 why it sometimes took several minutes to clear on its own.
 
-**Fix:** in `Program.cs`, right after `WebApplication.CreateBuilder(args)`, both JSON configuration
-sources are replaced in place (same position in the source list, so environment variables and
-user secrets still override them exactly as before) with equivalent sources that have
-`ReloadOnChange` set to `false`. No watch is ever registered, so the quota can't be exhausted by
-this app's own restarts. Verified locally (config still resolves correctly from user secrets,
-`dotnet test`'s 31 tests still pass) and confirmed the underlying mechanism is fixed at the root,
-not just made less likely.
+**First attempt (insufficient):** in `Program.cs`, right after `WebApplication.CreateBuilder(args)`,
+both JSON configuration sources were replaced in place with equivalent sources that had
+`ReloadOnChange` set to `false`. This held for about 17 hours before the exact same crash-loop
+came back. The bug: `CreateBuilder(args)` registers its default JSON sources — and their
+`inotify` watches — as part of its *own* internal setup, before it returns. Code that runs after
+`CreateBuilder(args)` returns is already too late to stop that first watch from being created; it
+can only affect sources added afterward. The stack trace confirmed it — every crash ended at
+`Program.cs:line 16`, the `CreateBuilder(args)` call itself, meaning the replacement code a few
+lines below it never even ran.
+
+**Actual fix:** disable reload-on-change *before* `CreateBuilder(args)` is called, via the
+environment variable `CreateBuilder` itself reads while assembling its default sources:
+
+```csharp
+Environment.SetEnvironmentVariable("DOTNET_hostBuilder:reloadConfigOnChange", "false");
+
+var builder = WebApplication.CreateBuilder(args);
+```
+
+Because this is read *while* `CreateBuilder` builds its default configuration sources, the JSON
+sources are added with `reloadOnChange: false` from the start — no watch is ever registered, so
+there's nothing for later code to clean up. This replaced the earlier (ineffective) source-swapping
+loop entirely. Verified locally (config still resolves correctly from user secrets, `dotnet
+test`'s 31 tests still pass) and confirmed live on Render: no further crashes after redeploying.

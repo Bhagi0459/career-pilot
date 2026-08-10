@@ -8,39 +8,28 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration.Json;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 
-var builder = WebApplication.CreateBuilder(args);
-
-// CreateBuilder wires up appsettings.json / appsettings.{Environment}.json with
+// WebApplication.CreateBuilder wires up appsettings.json / appsettings.{Environment}.json with
 // reloadOnChange: true by default, which registers a FileSystemWatcher (an inotify watch, on
-// Linux) per file. That's meant for "edit the config file while the app is running" - completely
-// pointless in this container, where appsettings.json is baked in at build time and never changes
-// for the life of a deploy. It's actively harmful on Render specifically: every restart (crash,
-// redeploy, waking from the free tier's sleep) can leave old watches behind without releasing
-// them, and once the container's inotify quota (128) fills up, the app crashes on every single
-// startup attempt with `IOException: the configured user limit (128) on the number of inotify
-// instances has been reached` - before it can even open a port, which looks like the service is
-// just down. Replacing both JSON sources in place (same order, so env vars/user-secrets still
-// override them exactly as before) with reloadOnChange: false removes the watch registration
-// entirely and fixes the crash loop at its root cause.
-var configSources = builder.Configuration.Sources;
-for (var i = 0; i < configSources.Count; i++)
-{
-    if (configSources[i] is JsonConfigurationSource { ReloadOnChange: true } jsonSource)
-    {
-        configSources[i] = new JsonConfigurationSource
-        {
-            Path = jsonSource.Path!, // always set for a JSON file source; never null in practice
-            Optional = jsonSource.Optional,
-            ReloadOnChange = false,
-            FileProvider = jsonSource.FileProvider
-        };
-    }
-}
+// Linux) per file - during CreateBuilder's own internal setup, before it even returns. That's
+// meant for "edit the config file while the app is running" - completely pointless in this
+// container, where appsettings.json is baked in at build time and never changes for the life of a
+// deploy. It's actively harmful on Render specifically: every restart (crash, redeploy, waking
+// from the free tier's sleep) can leave old watches behind without releasing them, and once the
+// container's inotify quota (128) fills up, the app crashes with `IOException: the configured
+// user limit (128) on the number of inotify instances has been reached` on every subsequent
+// startup attempt, before it can even open a port. A previous fix replaced the JSON sources in
+// builder.Configuration.Sources with reloadOnChange: false copies, but that ran too late - the
+// watcher for the *first* startup attempt is already registered inside CreateBuilder(args) itself,
+// so that code never got a chance to run before the crash. This setting is read by CreateBuilder
+// while it builds the default sources, so it has to be set before that call, not after -
+// disabling it there stops the watch from ever being registered in the first place.
+Environment.SetEnvironmentVariable("DOTNET_hostBuilder:reloadConfigOnChange", "false");
+
+var builder = WebApplication.CreateBuilder(args);
 
 // Render (and most PaaS hosts) assign the container a port at runtime via PORT and route
 // external traffic to it; ASP.NET Core doesn't read that variable on its own, so without this the
