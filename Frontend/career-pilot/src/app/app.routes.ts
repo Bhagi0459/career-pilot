@@ -3,6 +3,10 @@ import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
+    path: 'welcome',
+    loadComponent: () => import('./features/landing/landing.component').then((m) => m.LandingComponent)
+  },
+  {
     path: 'login',
     loadComponent: () => import('./features/auth/login/login.component').then((m) => m.LoginComponent)
   },
@@ -38,6 +42,29 @@ export const routes: Routes = [
             (m) => m.ApplicationListComponent
           ),
         data: { title: 'Applications' }
+      },
+      {
+        path: 'applications/board',
+        loadComponent: () =>
+          import('./features/applications/application-board/application-board.component').then(
+            (m) => m.ApplicationBoardComponent
+          ),
+        data: { title: 'Board' }
+      },
+      {
+        path: 'insights',
+        loadComponent: () => import('./features/insights/insights.component').then((m) => m.InsightsComponent),
+        data: { title: 'Insights' }
+      },
+      {
+        path: 'assistant',
+        loadComponent: () => import('./features/assistant/assistant.component').then((m) => m.AssistantComponent),
+        data: { title: 'Assistant' }
+      },
+      {
+        path: 'ai-toolkit',
+        loadComponent: () => import('./features/ai-toolkit/ai-toolkit.component').then((m) => m.AiToolkitComponent),
+        data: { title: 'AI toolkit' }
       },
       {
         path: 'applications/compare',

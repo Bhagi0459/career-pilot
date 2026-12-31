@@ -63,6 +63,11 @@
             <td data-label="Scheduled">{{ interview.scheduledAt | timeAgo }}</td>
             <td data-label="Status"><app-status-badge [status]="interview.status" /></td>
             <td class="table-actions">
+              @if (interview.status === 'Scheduled') {
+                <button type="button" class="icon-btn" (click)="addToCalendar(interview)" title="Download a calendar file for this interview">
+                  Calendar
+                </button>
+              }
               <a [routerLink]="['/interviews', interview.id, 'edit']" class="icon-btn icon-btn-edit">
                 <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />

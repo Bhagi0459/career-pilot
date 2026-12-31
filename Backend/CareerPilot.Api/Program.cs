@@ -58,6 +58,10 @@ var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "CareerPilot.Client";
 
 builder.Services.AddSingleton<ITokenService, TokenService>();
 
+// Ai:ApiKey is optional: without it the AI endpoints answer 503 and the rest of the app is unaffected.
+builder.Services.AddHttpClient<ILlmClient, LlmClient>(client => client.Timeout = TimeSpan.FromSeconds(45));
+builder.Services.AddScoped<CareerAgent>();
+
 var smtpConfigured = !string.IsNullOrEmpty(builder.Configuration["Email:Host"])
     && !string.IsNullOrEmpty(builder.Configuration["Email:Username"])
     && !string.IsNullOrEmpty(builder.Configuration["Email:Password"]);
@@ -164,6 +168,18 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0
             });
     });
+
+    // Keyed by IP, not user: anyone can start any number of demo accounts, and every AI call spends
+    // from the same provider quota.
+    options.AddPolicy("ai", httpContext => RateLimitPartition.GetFixedWindowLimiter(
+        partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        factory: _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = httpContext.RequestServices.GetRequiredService<IConfiguration>()
+                .GetValue<int?>("RateLimiting:Ai:PermitLimit") ?? 10,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        }));
 });
 
 builder.Services.AddProblemDetails();

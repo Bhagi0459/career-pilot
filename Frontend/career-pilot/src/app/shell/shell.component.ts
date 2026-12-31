@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   ActivatedRouteSnapshot,
@@ -10,13 +10,15 @@ import {
 } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { AuthService } from '../core/services/auth.service';
+import { QuickSearchComponent } from './quick-search/quick-search.component';
 import { ThemeService } from '../core/services/theme.service';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, QuickSearchComponent],
   templateUrl: './shell.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './shell.component.scss'
 })
 export class ShellComponent {

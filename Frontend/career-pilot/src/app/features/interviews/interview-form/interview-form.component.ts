@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { InterviewsService } from '../interviews.service';
@@ -12,6 +12,7 @@ import { resolveApiErrorMessage } from '../../../shared/utils/api-error.util';
   selector: 'app-interview-form',
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink, AutofocusDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './interview-form.component.html'
 })
 export class InterviewFormComponent {
@@ -32,7 +33,7 @@ export class InterviewFormComponent {
   readonly form = this.fb.nonNullable.group({
     jobApplicationId: [0, [Validators.required, Validators.min(1)]],
     round: ['', [Validators.required, Validators.maxLength(100)]],
-    scheduledAt: [todayIsoDateTime(), [Validators.required]],
+    scheduledAt: [toLocalInput(new Date()), [Validators.required]],
     status: ['Scheduled' as InterviewStatus, [Validators.required]],
     notes: ['']
   });
@@ -50,7 +51,7 @@ export class InterviewFormComponent {
         this.form.patchValue({
           jobApplicationId: interview.jobApplicationId,
           round: interview.round,
-          scheduledAt: interview.scheduledAt.substring(0, 16),
+          scheduledAt: toLocalInput(new Date(interview.scheduledAt)),
           status: interview.status,
           notes: interview.notes ?? ''
         });
@@ -97,12 +98,10 @@ export class InterviewFormComponent {
   }
 }
 
-// Building this from toISOString() (UTC) rather than local Y/M/D/H/M components meant the
-// prefilled "now" was off by the viewer's UTC offset - e.g. 8pm in a UTC-8 timezone would default
-// the picker to 4am the next day. A `datetime-local` input always represents local wall-clock
-// time, so the default fed into it has to be computed the same way.
-function todayIsoDateTime(): string {
-  const now = new Date();
+// A `datetime-local` input always represents local wall-clock time, so both the default and a
+// saved UTC time have to be converted. Feeding it the UTC digits would move the interview by the
+// viewer's UTC offset every time it was edited and saved.
+function toLocalInput(now: Date): string {
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');

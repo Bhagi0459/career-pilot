@@ -13,6 +13,8 @@ interface StoredAuth {
 }
 
 const STORAGE_KEY = 'careerpilot.auth';
+/** The AI toolkit keeps the pasted resume here; signing out clears it along with the session. */
+export const RESUME_KEY = 'careerpilot.resume';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -50,6 +52,18 @@ export class AuthService {
       .pipe(tap((response) => this.setAuth(response)));
   }
 
+  startDemo(): Observable<AuthResponse> {
+    return this.http
+      .post<AuthResponse>(`${environment.apiUrl}/auth/demo`, {})
+      .pipe(tap((response) => this.setAuth(response)));
+  }
+
+  // The free API host sleeps when idle. Knocking as soon as a signed-out page opens means it is
+  // usually awake by the time someone clicks a button.
+  warmUp(): void {
+    this.http.get(environment.apiUrl.replace(/\/api$/, '/health')).subscribe({ error: () => undefined });
+  }
+
   // Exchanges the stored refresh token for a new access token, rotating the refresh token in
   // the same call. Called by error.interceptor.ts on a 401, not on any fixed timer - the access
   // token is short-lived, so refreshing reactively (only when actually needed) avoids running a
@@ -82,6 +96,7 @@ export class AuthService {
     const refreshToken = this.auth()?.refreshToken;
     this.auth.set(null);
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(RESUME_KEY);
 
     // Best-effort revocation - the local session is already cleared above regardless of whether
     // this reaches the server, so the user never waits on it or sees it fail.

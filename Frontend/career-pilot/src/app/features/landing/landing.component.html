@@ -1,0 +1,59 @@
+<div class="landing">
+  <header class="top">
+    <span class="brand">CareerPilot</span>
+    <a routerLink="/login" class="sign-in">Sign in</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Every application, and where it's headed.</h1>
+        <p>
+          Track roles from applied to offer on one board. An AI assistant reads your pipeline and suggests what to do next,
+          and you approve every change.
+        </p>
+        <div class="hero-actions">
+          <app-demo-button />
+          <a routerLink="/register" class="btn ghost">Create an account</a>
+        </div>
+        <p class="hero-note">The demo needs no sign-up. You get your own temporary sample data.</p>
+      </div>
+
+      <table class="departures">
+        <caption>Sample pipeline</caption>
+        <thead>
+          <tr><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Next</th></tr>
+        </thead>
+        <tbody>
+          @for (row of departures; track row.role) {
+            <tr>
+              <td>{{ row.role }}<span>{{ row.company }}</span></td>
+              <td [class]="'status-' + row.status.toLowerCase()">{{ row.status }}</td>
+              <td>{{ row.next }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="features" aria-label="What it does">
+      <div>
+        <h2>Drag it forward</h2>
+        <p>Move a card between Applied, Interviewing, Offer and Rejected. Interviews and follow-ups stay attached to it.</p>
+      </div>
+      <div>
+        <h2>Paste the job post</h2>
+        <p>AI fills in the role, company, salary and work mode. Then check your resume against the same post.</p>
+      </div>
+      <div>
+        <h2>Ask what's next</h2>
+        <p>The assistant finds quiet applications and close deadlines. It can suggest a change, but only you can save it.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Built with Angular, ASP.NET Core and PostgreSQL.
+    <a href="https://github.com/Bhagi0459/career-pilot">Source on GitHub</a>
+  </footer>
+</div>

@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Routes, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AppComponent } from './app.component';
 
-@Component({ standalone: true, template: 'stub page content' })
+@Component({ standalone: true, changeDetection: ChangeDetectionStrategy.Eager,
+ template: 'stub page content' })
 class StubPageComponent {}
 
 const TEST_ROUTES: Routes = [{ path: '', component: StubPageComponent }];

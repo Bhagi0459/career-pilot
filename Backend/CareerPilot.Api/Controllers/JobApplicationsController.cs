@@ -184,6 +184,20 @@ public class JobApplicationsController(AppDbContext db) : ControllerBase
         return Ok(ToDto(application));
     }
 
+    // Status only, so dragging a card on the board can't overwrite fields edited in another tab.
+    [HttpPatch("{id:int}/status")]
+    public async Task<IActionResult> UpdateStatus(int id, ApplicationStatusRequest request)
+    {
+        var userId = User.GetUserId();
+        var application = await db.JobApplications.SingleOrDefaultAsync(a => a.Id == id && a.UserId == userId);
+        if (application is null) return NotFound();
+
+        application.Status = request.Status!.Value;
+        await db.SaveChangesAsync();
+
+        return NoContent();
+    }
+
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

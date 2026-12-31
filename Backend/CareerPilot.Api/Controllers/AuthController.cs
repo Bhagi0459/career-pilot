@@ -21,6 +21,7 @@ public class AuthController(
 {
     private const int ResetTokenExpiryMinutes = 30;
     private const int RefreshTokenExpiryDays = 30;
+    private const int DemoLifetimeHours = 24;
     private const string DuplicateEmailMessage = "An account with this email already exists. Try resetting your password instead.";
     private const string InvalidRefreshTokenMessage = "Invalid or expired refresh token.";
 
@@ -78,6 +79,23 @@ public class AuthController(
         {
             return Unauthorized(new { message = "Invalid email or password." });
         }
+
+        var (token, expiresAt) = tokenService.CreateToken(user);
+        var refreshToken = await IssueRefreshTokenAsync(user);
+        await db.SaveChangesAsync();
+        return Ok(new AuthResponse(token, refreshToken, user.Email, user.DisplayName, expiresAt));
+    }
+
+    // Gives a visitor their own throwaway account with sample data, so nobody has to sign up to look
+    // around and one visitor's edits never show up for the next.
+    [HttpPost("demo")]
+    public async Task<ActionResult<AuthResponse>> Demo()
+    {
+        await RemoveExpiredDemoUsersAsync();
+
+        var user = DemoData.CreateUser();
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
 
         var (token, expiresAt) = tokenService.CreateToken(user);
         var refreshToken = await IssueRefreshTokenAsync(user);
@@ -215,6 +233,26 @@ public class AuthController(
         await db.SaveChangesAsync();
 
         return NoContent();
+    }
+
+    // Runs on each demo sign-in instead of on a timer: demo rows only pile up when demos are started.
+    private async Task RemoveExpiredDemoUsersAsync()
+    {
+        var cutoff = DateTime.UtcNow.AddHours(-DemoLifetimeHours);
+        db.Users.RemoveRange(await db.Users
+            .Where(u => u.Email.EndsWith(DemoData.EmailDomain) && u.CreatedAt < cutoff)
+            .Take(50)
+            .ToListAsync());
+
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Another demo sign-in is removing the same rows; let it finish the job.
+            db.ChangeTracker.Clear();
+        }
     }
 
     private async Task<string> IssueRefreshTokenAsync(User user)

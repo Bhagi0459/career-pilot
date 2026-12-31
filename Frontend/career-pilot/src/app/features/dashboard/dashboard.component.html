@@ -46,6 +46,23 @@
     <app-stat-card label="Offers" [value]="offerCount()" accent="green" />
   </div>
 
+  @if (attention().length > 0) {
+    <section class="card attention">
+      <h3>Needs attention</h3>
+      <ul class="mini-list">
+        @for (item of attention(); track $index) {
+          <li>
+            <div class="mini-list-main">
+              <strong>{{ item.title }}</strong>
+              <span class="mini-list-sub">{{ item.detail }}</span>
+            </div>
+            <a class="btn btn-secondary" [routerLink]="item.link" [queryParams]="item.queryParams">{{ item.action }}</a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
   <div class="dashboard-grid">
     <div class="card chart-card">
       <h3>Status breakdown</h3>

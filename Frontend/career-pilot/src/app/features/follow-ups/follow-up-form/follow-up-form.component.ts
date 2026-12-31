@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FollowUpsService } from '../follow-ups.service';
@@ -12,6 +12,7 @@ import { resolveApiErrorMessage } from '../../../shared/utils/api-error.util';
   selector: 'app-follow-up-form',
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink, AutofocusDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './follow-up-form.component.html'
 })
 export class FollowUpFormComponent {

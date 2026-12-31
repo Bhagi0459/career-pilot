@@ -1,0 +1,76 @@
+<div class="page-header">
+  <div>
+    <h2>Assistant</h2>
+    <p class="page-subtitle">It reads your applications and suggests next steps. Nothing is saved until you approve it.</p>
+  </div>
+</div>
+
+@if (ai.enabled() === false) {
+  <div class="card">AI features aren't set up on this server yet. The rest of CareerPilot works as usual.</div>
+} @else {
+  <div class="chat card">
+    <div class="chat-log" role="log" aria-live="polite">
+      @for (turn of turns(); track $index) {
+        <div class="turn" [class.turn-user]="turn.role === 'user'">
+          <p class="turn-text"><span class="sr-only">{{ turn.role === 'user' ? 'You' : 'Assistant' }}: </span>{{ turn.content }}</p>
+
+          @for (suggestion of turn.suggestions; track $index) {
+            <div class="suggestion" [class.suggestion-closed]="suggestion.state === 'saved' || suggestion.state === 'declined'">
+              <div class="suggestion-body">
+                @if (suggestion.action.type === 'ChangeStatus') {
+                  <strong>Move to {{ suggestion.action.status }}</strong>
+                } @else {
+                  <strong>Add a follow-up for {{ suggestion.action.dueDate | date: 'EEE d MMM' : 'UTC' }}</strong>
+                  <span>{{ suggestion.action.note }}</span>
+                }
+                <span class="suggestion-target">{{ suggestion.action.roleTitle }}, {{ suggestion.action.companyName }}</span>
+                @if (suggestion.error) {
+                  <span class="suggestion-error" role="alert">{{ suggestion.error }}</span>
+                }
+              </div>
+              @switch (suggestion.state) {
+                @case ('saved') {
+                  <span class="suggestion-result">Saved</span>
+                }
+                @case ('declined') {
+                  <span class="suggestion-result">Declined</span>
+                }
+                @default {
+                  <div class="suggestion-actions">
+                    <button type="button" class="btn btn-primary" [disabled]="suggestion.state === 'saving'" (click)="approve(suggestion)">
+                      {{ suggestion.state === 'saving' ? 'Saving…' : 'Approve' }}
+                    </button>
+                    <button type="button" class="btn btn-secondary" [disabled]="suggestion.state === 'saving'" (click)="decline(suggestion)">
+                      Decline
+                    </button>
+                  </div>
+                }
+              }
+            </div>
+          }
+        </div>
+      } @empty {
+        <div class="starters">
+          <p>Ask about your job search, or start with one of these.</p>
+          @for (starter of starters; track starter) {
+            <button type="button" class="btn btn-secondary" (click)="ask(starter)">{{ starter }}</button>
+          }
+        </div>
+      }
+
+      @if (thinking()) {
+        <p class="thinking">Looking through your applications…</p>
+      }
+    </div>
+
+    @if (error()) {
+      <div class="error-banner" role="alert">{{ error() }}</div>
+    }
+
+    <form class="chat-form" (submit)="$event.preventDefault(); ask(question.value); question.value = ''">
+      <label for="question" class="sr-only">Your question</label>
+      <input #question id="question" autocomplete="off" maxlength="1000" placeholder="Ask about your applications" />
+      <button type="submit" class="btn btn-primary" [disabled]="thinking()">Ask</button>
+    </form>
+  </div>
+}

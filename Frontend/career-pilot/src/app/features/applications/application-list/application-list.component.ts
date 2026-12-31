@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -10,6 +10,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 import { SkeletonTableComponent } from '../../../shared/components/skeleton-table/skeleton-table.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
+import { applicationsToCsv, downloadFile } from '../../../shared/utils/export.util';
 import { TimeAgoPipe } from '../../../shared/pipes/time-ago.pipe';
 import { resolveApiErrorMessage } from '../../../shared/utils/api-error.util';
 
@@ -31,6 +32,7 @@ const ROW_LEAVE_ANIMATION_MS = 200;
     TimeAgoPipe
   ],
   templateUrl: './application-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './application-list.component.scss'
 })
 export class ApplicationListComponent {
@@ -52,6 +54,13 @@ export class ApplicationListComponent {
   readonly deletingId = signal<number | null>(null);
 
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.result().totalCount / PAGE_SIZE)));
+
+  exportCsv(): void {
+    this.applicationsService.fetchAll().subscribe({
+      next: (applications) => downloadFile('applications.csv', 'text/csv', applicationsToCsv(applications)),
+      error: () => this.error.set('Could not export your applications.')
+    });
+  }
 
   constructor() {
     // Server-side search: debounce keystrokes, ignore repeats, cancel stale requests.

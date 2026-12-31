@@ -1,0 +1,68 @@
+<div class="page-header">
+  <div>
+    <h2>Insights</h2>
+    <p class="page-subtitle">How your applications are turning into interviews and offers.</p>
+  </div>
+</div>
+
+@if (error(); as message) {
+  <div class="error-banner" role="alert">{{ message }}</div>
+} @else if (loading()) {
+  <p role="status">Loading…</p>
+} @else if (insights().total === 0) {
+  <app-empty-state title="Nothing to measure yet" message="Add a few applications and your rates will show up here.">
+    <a routerLink="/applications/new" class="btn btn-primary">+ Add Application</a>
+  </app-empty-state>
+} @else {
+  <dl class="figures card">
+    <div>
+      <dt>Reached an interview</dt>
+      <dd>{{ insights().interviewed / insights().total | percent }}</dd>
+      <dd class="figure-note">{{ insights().interviewed }} of {{ insights().total }} applications</dd>
+    </div>
+    <div>
+      <dt>Ended in an offer</dt>
+      <dd>{{ insights().offers / insights().total | percent }}</dd>
+      <dd class="figure-note">{{ insights().offers }} of {{ insights().total }} applications</dd>
+    </div>
+    <div>
+      <dt>Waiting for a reply</dt>
+      <dd>{{ insights().waiting }}</dd>
+      <dd class="figure-note">still at Applied</dd>
+    </div>
+  </dl>
+
+  <div class="insights-grid">
+    <section class="card">
+      <h3>Applications sent each week</h3>
+      <ol class="weeks">
+        @for (week of insights().weeks; track week.label) {
+          <li [title]="'Week of ' + week.label + ': ' + week.count">
+            <span class="week-plot">
+              <span class="week-count">{{ week.count }}</span>
+              <span class="week-bar" [style.flex-basis.%]="(week.count / busiestWeek()) * 85"></span>
+            </span>
+            <span class="week-label"><span class="sr-only">week of </span>{{ week.label }}</span>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <section class="card">
+      <h3>Interviews by work mode</h3>
+      @if (insights().workModes.length === 0) {
+        <p>Set a work mode on your applications to compare them here.</p>
+      } @else {
+        <ul class="modes">
+          @for (row of insights().workModes; track row.mode) {
+            <li>
+              <span>{{ row.mode }}</span>
+              <span class="mode-value">{{ row.interviewed }} of {{ row.total }}</span>
+              <span class="mode-track" aria-hidden="true"><span [style.width.%]="(row.interviewed / row.total) * 100"></span></span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+}

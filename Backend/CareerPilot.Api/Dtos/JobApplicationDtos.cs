@@ -20,6 +20,12 @@ public record JobApplicationDto(
     string? RecruiterName
 );
 
+public sealed class ApplicationStatusRequest
+{
+    [Required, EnumDataType(typeof(ApplicationStatus))]
+    public ApplicationStatus? Status { get; init; }
+}
+
 public sealed class JobApplicationUpsertRequest
 {
     [Required, MaxLength(200)]

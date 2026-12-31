@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -10,6 +10,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 import { SkeletonTableComponent } from '../../../shared/components/skeleton-table/skeleton-table.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
+import { downloadFile, interviewToIcs } from '../../../shared/utils/export.util';
 import { TimeAgoPipe } from '../../../shared/pipes/time-ago.pipe';
 import { resolveApiErrorMessage } from '../../../shared/utils/api-error.util';
 
@@ -31,6 +32,7 @@ const ROW_LEAVE_ANIMATION_MS = 200;
     TimeAgoPipe
   ],
   templateUrl: './interview-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './interview-list.component.scss'
 })
 export class InterviewListComponent {
@@ -50,6 +52,10 @@ export class InterviewListComponent {
   readonly deletingId = signal<number | null>(null);
 
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.result().totalCount / PAGE_SIZE)));
+
+  addToCalendar(interview: Interview): void {
+    downloadFile(`interview-${interview.id}.ics`, 'text/calendar', interviewToIcs(interview));
+  }
 
   constructor() {
     // Server-side search: debounce keystrokes, ignore repeats, cancel stale requests.

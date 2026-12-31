@@ -1,0 +1,58 @@
+<div class="page-header">
+  <div>
+    <h2>Board</h2>
+    <p class="page-subtitle">Drag a card when an application moves on, or use its Move menu.</p>
+  </div>
+  <a routerLink="/applications/new" class="btn btn-primary">+ Add Application</a>
+</div>
+
+@if (moveError() || loadError(); as message) {
+  <div class="error-banner" role="alert">{{ message }}</div>
+}
+
+<div class="board" cdkDropListGroup [attr.aria-busy]="loading()">
+  @for (column of columns(); track column.status) {
+    <section class="column" [class]="'column-' + column.status.toLowerCase()" [attr.aria-label]="column.status">
+      <header class="column-header">
+        <h3>{{ column.status }}</h3>
+        <span class="column-count">{{ column.cards.length }}</span>
+      </header>
+
+      <div
+        class="column-cards"
+        cdkDropList
+        cdkDropListSortingDisabled
+        [cdkDropListData]="column.status"
+        (cdkDropListDropped)="onDrop($event)"
+      >
+        @for (application of column.cards; track application.id) {
+          <article class="board-card" cdkDrag [cdkDragData]="application" [cdkDragStartDelay]="dragDelay">
+            <a class="board-card-title" [routerLink]="['/applications', application.id, 'edit']" draggable="false">
+              {{ application.roleTitle }}
+            </a>
+            <p class="board-card-company">{{ application.companyName }}</p>
+            <p class="board-card-meta">
+              {{ application.appliedDate | timeAgo }}
+              @if (application.workMode) {
+                <span>{{ application.workMode }}</span>
+              }
+            </p>
+            @if (application.offerDeadline && application.status === 'Offer') {
+              <p class="board-card-deadline">Decide by {{ application.offerDeadline | date: 'd MMM' : 'UTC' }}</p>
+            }
+            <label class="board-card-move">
+              <span>Move<span class="sr-only"> {{ application.roleTitle }} at {{ application.companyName }}</span></span>
+              <select #target (change)="move(application, $any(target.value))">
+                @for (status of statuses; track status) {
+                  <option [value]="status" [selected]="status === application.status">{{ status }}</option>
+                }
+              </select>
+            </label>
+          </article>
+        } @empty {
+          <p class="column-empty">{{ loading() ? 'Loading…' : 'Nothing here yet' }}</p>
+        }
+      </div>
+    </section>
+  }
+</div>
