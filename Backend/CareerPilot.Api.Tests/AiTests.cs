@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -169,6 +170,26 @@ public class AiTests : IDisposable
         var result = await PostAsync(client, "/api/ai/agent", Ask("Go"));
 
         Assert.Equal(0, result.GetProperty("actions").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Agent_GivesTheModelTheWeekdayOfEveryDate()
+    {
+        var client = await DemoAndStatusTests.DemoClientAsync(_factory);
+        foreach (var tool in new[] { "list_applications", "list_interviews", "list_follow_ups" })
+        {
+            _factory.Llm.Replies.Enqueue(FakeLlm.Call(tool, new { }));
+        }
+        _factory.Llm.Replies.Enqueue(FakeLlm.Text("Done."));
+
+        await PostAsync(client, "/api/ai/agent", Ask("Plan my week"));
+
+        var contents = _factory.Llm.Requests[^1].Select(m => m!["content"]!.ToString()).ToList();
+        var day = @"(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d{4}-\d{2}-\d{2}";
+        Assert.Contains(DateTime.UtcNow.AddDays(7).ToString("ddd yyyy-MM-dd", CultureInfo.InvariantCulture), contents[0]);
+        Assert.Matches($"\"Applied\":\"{day}\"", string.Concat(contents));
+        Assert.Matches($"\"ScheduledAt\":\"{day} \\d{{2}}:\\d{{2}} UTC\"", string.Concat(contents));
+        Assert.Matches($"\"DueDate\":\"{day}\"", string.Concat(contents));
     }
 
     [Fact]
