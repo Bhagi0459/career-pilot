@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
@@ -31,7 +31,7 @@ describe('ApplicationFormComponent (Add mode)', () => {
     await TestBed.configureTestingModule({
       imports: [ApplicationFormComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}) } } }
@@ -45,7 +45,30 @@ describe('ApplicationFormComponent (Add mode)', () => {
 
     httpMock.expectOne(`${environment.apiUrl}/companies/all`).flush(COMPANIES);
     httpMock.expectOne(`${environment.apiUrl}/recruiters/all`).flush(RECRUITERS);
+    httpMock.expectOne(`${environment.apiUrl}/ai/status`).flush({ enabled: false });
     fixture.detectChanges();
+  });
+
+  it('fills the form from a parsed job post without wiping what was typed, and picks a known company', () => {
+    component.form.controls.salary.setValue('20 LPA');
+
+    component.onJobParsed({
+      roleTitle: 'AI Engineer', company: 'acme corp', country: null, workMode: 'Remote', salary: null, benefits: null, summary: null
+    });
+
+    expect(component.form.getRawValue()).toEqual(
+      jasmine.objectContaining({ roleTitle: 'AI Engineer', companyId: 1, workMode: 'Remote', salary: '20 LPA' })
+    );
+    expect(component.newCompany()).toBeNull();
+  });
+
+  it('offers to add a company the user does not have yet, without creating it', () => {
+    component.onJobParsed({
+      roleTitle: null, company: 'Initech', country: null, workMode: null, salary: null, benefits: null, summary: null
+    });
+
+    expect(component.newCompany()).toBe('Initech');
+    expect(component.form.controls.companyId.value).toBe(0);
   });
 
   afterEach(() => httpMock.verify());
@@ -110,7 +133,7 @@ describe('ApplicationFormComponent (Edit mode)', () => {
     await TestBed.configureTestingModule({
       imports: [ApplicationFormComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: '42' }) } } }

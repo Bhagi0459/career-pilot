@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, catchError, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApplicationStatus, JobApplication, JobApplicationUpsertRequest, PagedResult } from '../../shared/models';
 
@@ -32,7 +32,7 @@ export class ApplicationsService {
   loadAll(): void {
     this.allLoadingSignal.set(true);
     this.allErrorSignal.set(null);
-    this.http.get<JobApplication[]>(`${this.baseUrl}/all`).subscribe({
+    this.fetchAll().subscribe({
       next: (items) => {
         this.allApplicationsSignal.set(items);
         this.allLoadingSignal.set(false);
@@ -42,6 +42,10 @@ export class ApplicationsService {
         this.allLoadingSignal.set(false);
       }
     });
+  }
+
+  fetchAll(): Observable<JobApplication[]> {
+    return this.http.get<JobApplication[]>(`${this.baseUrl}/all`);
   }
 
   search(params: ApplicationSearchParams): Observable<PagedResult<JobApplication>> {
@@ -67,6 +71,24 @@ export class ApplicationsService {
 
   update(id: number, request: JobApplicationUpsertRequest): Observable<JobApplication> {
     return this.http.put<JobApplication>(`${this.baseUrl}/${id}`, request).pipe(tap(() => this.loadAll()));
+  }
+
+  // Updates the local copy first so a dragged card stays where it was dropped, and puts only that
+  // card back if the save fails.
+  updateStatus(id: number, status: ApplicationStatus): Observable<void> {
+    const previous = this.allApplicationsSignal().find((application) => application.id === id)?.status;
+    const apply = (next: ApplicationStatus) =>
+      this.allApplicationsSignal.update((list) => list.map((a) => (a.id === id ? { ...a, status: next } : a)));
+
+    apply(status);
+    return this.http.patch<void>(`${this.baseUrl}/${id}/status`, { status }).pipe(
+      catchError((error: unknown) => {
+        if (previous) {
+          apply(previous);
+        }
+        return throwError(() => error);
+      })
+    );
   }
 
   delete(id: number): Observable<void> {

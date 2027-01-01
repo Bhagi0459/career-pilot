@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -33,6 +33,7 @@ const ROW_LEAVE_ANIMATION_MS = 200;
     TimeAgoPipe
   ],
   templateUrl: './follow-up-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './follow-up-list.component.scss'
 })
 export class FollowUpListComponent {

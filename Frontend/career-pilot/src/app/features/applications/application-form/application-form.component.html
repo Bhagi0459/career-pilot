@@ -6,6 +6,10 @@
   <div class="error-banner">{{ errorMessage() }}</div>
 }
 
+@if (!isEditMode()) {
+  <app-job-autofill (parsed)="onJobParsed($event)" />
+}
+
 <form [formGroup]="form" (ngSubmit)="submit()" class="card form-card">
   <div class="form-field">
     <label for="roleTitle">Role title</label>
@@ -29,6 +33,9 @@
       </select>
       @if (form.controls.companyId.invalid && form.controls.companyId.touched) {
         <span class="field-error">Select a company.</span>
+      }
+      @if (newCompany(); as name) {
+        <button type="button" class="link-btn" (click)="addParsedCompany(name)">Add {{ name }} from the job post</button>
       }
     </div>
 

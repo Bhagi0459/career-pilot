@@ -1,0 +1,132 @@
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-lg);
+  margin: 0 0 var(--space-lg);
+
+  dt {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 6px 0 0;
+    font-size: 44px;
+    font-weight: 700;
+    font-stretch: 112%;
+    line-height: 1;
+  }
+
+  .figure-note {
+    font-size: 13px;
+    font-weight: 400;
+    font-stretch: 100%;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+  }
+}
+
+.insights-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+
+  h3 {
+    margin-bottom: var(--space-lg);
+  }
+}
+
+.weeks {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+  height: 220px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    height: 100%;
+    min-width: 0;
+  }
+}
+
+.week-plot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.week-bar {
+  flex: 0 0 auto;
+  width: min(28px, 70%);
+  background: var(--color-info);
+  border-radius: 4px 4px 0 0;
+}
+
+.week-count {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.week-label {
+  width: 100%;
+  padding-top: 6px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--color-text-muted);
+  border-top: 1px solid var(--color-border);
+}
+
+.modes {
+  display: grid;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    font-size: 14px;
+  }
+}
+
+.mode-value {
+  font-weight: 650;
+}
+
+.mode-track {
+  grid-column: 1 / -1;
+  height: 10px;
+  background: var(--color-info-bg);
+  border-radius: 4px;
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--color-info);
+    border-radius: 4px;
+  }
+}
+
+@media (max-width: 860px) {
+  .insights-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .figures {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,116 @@
+<div class="page-header">
+  <div>
+    <h2>AI toolkit</h2>
+    <p class="page-subtitle">Check your resume against a job, prepare for an interview, or draft a follow-up email.</p>
+  </div>
+</div>
+
+@if (ai.enabled() === false) {
+  <div class="card">AI features aren't set up on this server yet. The rest of CareerPilot works as usual.</div>
+} @else {
+  <div class="toolkit">
+    <section class="card">
+      <h3>Resume match</h3>
+      <div class="form-field">
+        <label for="resume">Your resume</label>
+        <textarea #resume id="resume" rows="8" maxlength="15000" [value]="savedResume" aria-describedby="resumeNote"></textarea>
+        <span id="resumeNote" class="field-note">Kept in this browser until you sign out. It goes to the AI service for the check and isn't stored on our server.</span>
+      </div>
+      <div class="form-field">
+        <label for="job">Job description</label>
+        <textarea #job id="job" rows="6" maxlength="12000"></textarea>
+      </div>
+      <button type="button" class="btn btn-primary" [disabled]="busy() !== null" (click)="checkMatch(resume.value, job.value)">
+        {{ busy() === 'match' ? 'Comparing…' : 'Check match' }}
+      </button>
+
+      @if (error(); as failure) {
+        @if (failure.tool === 'match') {
+          <p class="tool-error" role="alert">{{ failure.message }}</p>
+        }
+      }
+
+      @if (match(); as result) {
+        <div class="result" aria-live="polite">
+          <p class="score">{{ result.score }}<span>out of 100</span></p>
+          <p>{{ result.summary }}</p>
+          @if (result.matched.length) {
+            <h4>You have</h4>
+            <ul class="tags tags-have">
+              @for (skill of result.matched; track $index) {
+                <li>{{ skill }}</li>
+              }
+            </ul>
+          }
+          @if (result.missing.length) {
+            <h4>Not on your resume</h4>
+            <ul class="tags tags-missing">
+              @for (skill of result.missing; track $index) {
+                <li>{{ skill }}</li>
+              }
+            </ul>
+          }
+          @if (result.suggestions.length) {
+            <h4>What to change</h4>
+            <ul>
+              @for (suggestion of result.suggestions; track $index) {
+                <li>{{ suggestion }}</li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="card">
+      <h3>For one application</h3>
+      @if (applications().length === 0) {
+        <p>Add an application first, then come back to prepare for it.</p>
+      } @else {
+        <div class="form-field">
+          <label for="application">Application</label>
+          <select #application id="application" (change)="clearResults()">
+            @for (item of applications(); track item.id) {
+              <option [value]="item.id">{{ item.roleTitle }}, {{ item.companyName }}</option>
+            }
+          </select>
+        </div>
+        <div class="tool-actions">
+          <button type="button" class="btn btn-primary" [disabled]="busy() !== null" (click)="prepare(application.value)">
+            {{ busy() === 'questions' ? 'Writing questions…' : 'Interview questions' }}
+          </button>
+          <button type="button" class="btn btn-secondary" [disabled]="busy() !== null" (click)="draftEmail(application.value)">
+            {{ busy() === 'email' ? 'Drafting…' : 'Follow-up email' }}
+          </button>
+        </div>
+      }
+
+      @if (error(); as failure) {
+        @if (failure.tool === 'application') {
+          <p class="tool-error" role="alert">{{ failure.message }}</p>
+        }
+      }
+
+      @if (email(); as draft) {
+        <div class="result" aria-live="polite">
+          <h4>{{ draft.subject }}</h4>
+          <p class="email-body">{{ draft.body }}</p>
+          <button type="button" class="btn btn-secondary" (click)="copy(draft)">{{ copied() ? 'Copied' : 'Copy email' }}</button>
+        </div>
+      }
+
+      @if (questions(); as list) {
+        <div class="result" aria-live="polite">
+          @for (item of list; track $index) {
+            <details>
+              <summary>{{ item.question }}</summary>
+              <p>{{ item.hint }}</p>
+            </details>
+          } @empty {
+            <p>No questions came back. Please try again.</p>
+          }
+        </div>
+      }
+    </section>
+  </div>
+}

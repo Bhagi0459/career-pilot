@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecruitersService } from '../recruiters.service';
@@ -13,6 +13,7 @@ import { resolveApiErrorMessage } from '../../../shared/utils/api-error.util';
   selector: 'app-recruiter-form',
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink, AutofocusDirective, CompanyQuickAddComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './recruiter-form.component.html'
 })
 export class RecruiterFormComponent {

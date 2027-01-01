@@ -15,7 +15,7 @@ Angular frontend for [CareerPilot](../../README.md), a full-stack job applicatio
 
 ## Tech stack
 
-- Angular 19 — Standalone Components, Signals, computed state
+- Angular 22 — Standalone Components, Signals, computed state
 - RxJS
 - Talks to the [CareerPilot API](../../Backend/CareerPilot.Api) (ASP.NET Core / .NET 10)
 

@@ -1,74 +1,30 @@
 .stat-card {
-  position: relative;
-  // Contains the glow blob below so it never spills past the card's own rounded corners.
-  overflow: hidden;
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: var(--space-lg);
+  --tone: var(--color-text-muted);
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  border-top: 3px solid var(--color-accent);
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  gap: 6px;
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 
-  // A soft, blurred color blob tucked in the corner - the signature glassmorphic detail. Kept to
-  // low opacity and behind the text (z-index unset, painted before the flex children in source
-  // order) so it reads as ambient light rather than competing with the number/label for attention.
-  &::before {
-    content: '';
-    position: absolute;
-    top: -35%;
-    right: -15%;
-    width: 130px;
-    height: 130px;
-    border-radius: 50%;
-    background: var(--color-accent);
-    filter: blur(36px);
-    opacity: 0.22;
-    pointer-events: none;
-  }
-
-  &:hover {
-    box-shadow: var(--shadow-md);
-    transform: translateY(-3px);
-  }
-
-  &.accent-blue { border-top-color: #2563eb; &::before { background: #2563eb; } }
-  &.accent-purple { border-top-color: #7c3aed; &::before { background: #7c3aed; } }
-  &.accent-green { border-top-color: #16a34a; &::before { background: #16a34a; } }
-  &.accent-red { border-top-color: #dc2626; &::before { background: #dc2626; } }
-  &.accent-amber { border-top-color: #d97706; &::before { background: #d97706; } }
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .stat-card {
-    background: var(--color-surface);
-  }
-}
-
-// Both need position: relative + z-index so they reliably paint above the card's ::before glow
-// blob - a position: absolute pseudo-element with z-index: auto still stacks above plain in-flow
-// content in CSS's paint order, regardless of DOM order, unless the content is positioned too.
-.stat-label,
-.stat-value {
-  position: relative;
-  z-index: 1;
+  &.accent-blue { --tone: var(--color-info); }
+  &.accent-green { --tone: var(--color-success); }
+  &.accent-red { --tone: var(--color-danger); }
+  &.accent-amber { --tone: var(--color-warning); }
 }
 
 .stat-label {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .stat-value {
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-size: 34px;
+  font-weight: 700;
+  font-stretch: 116%;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--tone);
 }

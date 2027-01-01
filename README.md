@@ -17,6 +17,18 @@ CareerPilot is a self-directed, production-grade project built end to end: an An
 
 - Track job applications, companies, recruiters, interview stages, and follow-up reminders in one
   dashboard
+- One-click demo: every visitor gets their own temporary account with sample data
+- Drag-and-drop Kanban board (Applied, Interviewing, Offer, Rejected) with a keyboard and touch
+  alternative on every card
+- AI toolkit: fill the application form from a pasted job post, compare a resume with a job
+  description, prepare interview questions, and draft a follow-up email
+- AI assistant: a tool-calling agent that reads your applications, interviews and follow-ups and
+  suggests changes. It has no write access; a change is saved only when you approve it
+- Dashboard list of what needs attention: offers about to lapse, overdue follow-ups, applications
+  with no reply for two weeks
+- Insights page: interview and offer rates, applications per week, results by work mode
+- Quick search (Ctrl+K) to jump to any application or page
+- CSV export of applications and calendar files for interviews
 - Offer Comparison view once you have more than one application at the offer stage
 - JWT-authenticated accounts (short-lived access token + rotating refresh token) with secure
   password-reset token flow, and rate limiting on every public auth endpoint
@@ -27,7 +39,7 @@ CareerPilot is a self-directed, production-grade project built end to end: an An
 ## Tech stack
 
 **Frontend** (`Frontend/career-pilot`)
-- Angular 19 — Standalone Components, Signals, computed state
+- Angular 22 — Standalone Components, Signals, computed state, CDK drag and drop
 - RxJS-driven search pipeline
 
 **Backend** (`Backend/CareerPilot.Api`)
@@ -35,11 +47,12 @@ CareerPilot is a self-directed, production-grade project built end to end: an An
 - JWT authentication, BCrypt password hashing
 - PostgreSQL via EF Core (Npgsql)
 - Scalar for OpenAPI docs
+- Any OpenAI-compatible LLM API (Groq by default), called only from the server
 
 **Testing**
 - `Backend/CareerPilot.Api.Tests` — automated backend test suite
-- 54 automated frontend/backend tests total, run manually with `dotnet test` / `ng test` — see
-  [Deployment](docs/07-DEPLOYMENT.md) for why there's no CI gate running them automatically yet
+- GitHub Actions runs both suites on every pull request and push to `main`
+  (`.github/workflows/tests.yml`); locally use `dotnet test` and `ng test`
 
 **Deployment**
 - Frontend on Vercel, API on Render (Dockerized), database on Neon (PostgreSQL)
@@ -82,6 +95,17 @@ Configure `appsettings.Development.json` (or user-secrets) with:
 dotnet ef database update
 dotnet run
 ```
+
+The AI features are optional. To switch them on, create a key at
+[console.groq.com](https://console.groq.com/keys) and store it outside the repository:
+
+```bash
+dotnet user-secrets set "Ai:ApiKey" "<your-key>"
+```
+
+In production set the `Ai__ApiKey` environment variable instead. `Ai__Model` and `Ai__BaseUrl`
+switch to another model or provider. Without a key the AI endpoints answer 503 and everything
+else keeps working.
 
 ### Frontend
 

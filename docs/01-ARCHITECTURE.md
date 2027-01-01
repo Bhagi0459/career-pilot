@@ -86,7 +86,7 @@ configuration instead of hardcoded).
 
 | Layer | Technology | Why |
 |---|---|---|
-| Frontend framework | **Angular 19** (standalone components, Signals) | A complete, opinionated framework — routing, forms, HTTP client, dependency injection all built in and designed to work together, rather than assembled from separate libraries |
+| Frontend framework | **Angular 22** (standalone components, Signals) | A complete, opinionated framework — routing, forms, HTTP client, dependency injection all built in and designed to work together, rather than assembled from separate libraries |
 | Frontend language | **TypeScript** | JavaScript with a type checker bolted on — catches a huge class of "I passed the wrong shape of object" bugs before the code ever runs |
 | Backend framework | **ASP.NET Core (.NET 10)** | Microsoft's modern, cross-platform web framework — fast, strongly typed, with first-class support for the patterns used here (dependency injection, JWT auth, EF Core) |
 | Backend language | **C#** | Statically typed, compiled — same "catch mistakes before runtime" benefit as TypeScript, on the server side |

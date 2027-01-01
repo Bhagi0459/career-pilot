@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -7,12 +7,14 @@ import { ApplicationsService } from '../applications.service';
 import { CompaniesService } from '../../companies/companies.service';
 import { RecruitersService } from '../../recruiters/recruiters.service';
 import { CompanyQuickAddComponent } from '../../companies/company-quick-add/company-quick-add.component';
+import { JobAutofillComponent } from '../job-autofill/job-autofill.component';
 import { RecruiterQuickAddComponent } from '../../recruiters/recruiter-quick-add/recruiter-quick-add.component';
 import {
   APPLICATION_STATUSES,
   ApplicationStatus,
   Company,
   JobApplicationUpsertRequest,
+  ParsedJob,
   Recruiter,
   WORK_MODES,
   WorkMode
@@ -23,8 +25,9 @@ import { resolveApiErrorMessage } from '../../../shared/utils/api-error.util';
 @Component({
   selector: 'app-application-form',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, AutofocusDirective, CompanyQuickAddComponent, RecruiterQuickAddComponent],
+  imports: [ReactiveFormsModule, RouterLink, AutofocusDirective, CompanyQuickAddComponent, RecruiterQuickAddComponent, JobAutofillComponent],
   templateUrl: './application-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './application-form.component.scss'
 })
 export class ApplicationFormComponent {
@@ -72,6 +75,9 @@ export class ApplicationFormComponent {
   readonly selectedCompanyName = computed(
     () => this.companies().find((c) => c.id === this.selectedCompanyId())?.name ?? null
   );
+
+  /** Company named in a pasted job post that the user hasn't added yet. */
+  readonly newCompany = signal<string | null>(null);
 
   readonly showCompanyModal = signal(false);
   readonly showRecruiterModal = signal(false);
@@ -142,6 +148,37 @@ export class ApplicationFormComponent {
   onRecruiterCreated(recruiter: Recruiter): void {
     this.showRecruiterModal.set(false);
     this.form.controls.recruiterId.setValue(recruiter.id);
+  }
+
+  // Only fills what the post actually stated, so nothing already typed is wiped by a blank.
+  onJobParsed(job: ParsedJob): void {
+    const fields = {
+      roleTitle: job.roleTitle,
+      country: job.country,
+      workMode: job.workMode,
+      salary: job.salary,
+      benefits: job.benefits,
+      notes: job.summary
+    };
+    this.form.patchValue(Object.fromEntries(Object.entries(fields).filter(([, value]) => value)));
+
+    const name = job.company?.toLowerCase();
+    const known = this.companies().find((company) => company.name.toLowerCase() === name);
+    this.newCompany.set(job.company && !known ? job.company : null);
+    if (known) {
+      this.onCompanyCreated(known);
+    }
+  }
+
+  addParsedCompany(name: string): void {
+    this.companiesService.create({ name, country: null, website: null, notes: null }).subscribe({
+      next: (company) => {
+        this.newCompany.set(null);
+        this.onCompanyCreated(company);
+      },
+      error: (error: HttpErrorResponse) =>
+        this.errorMessage.set(resolveApiErrorMessage(error, { default: 'Could not add this company.' }))
+    });
   }
 
   submit(): void {

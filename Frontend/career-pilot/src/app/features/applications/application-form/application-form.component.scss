@@ -41,8 +41,8 @@
 // truly random, and this sidesteps depending on a specific Dart Sass module/version.
 $confetti-lefts: 8%, 63%, 22%, 78%, 45%, 91%, 15%, 55%, 33%, 70%, 5%, 85%, 60%, 25%;
 $confetti-delays: 0ms, 140ms, 60ms, 300ms, 220ms, 40ms, 380ms, 100ms, 260ms, 180ms, 320ms, 20ms, 200ms, 340ms;
-$confetti-colors: #6366f1, #16a34a, #d97706, #dc2626, #2563eb, #ec4899, #f59e0b, #6366f1, #16a34a, #d97706, #dc2626,
-  #2563eb, #ec4899, #f59e0b;
+$confetti-colors: #ff8a5c, #16a34a, #d97706, #dc2626, #2563eb, #5cc8e4, #f59e0b, #ff8a5c, #16a34a, #d97706, #dc2626,
+  #2563eb, #5cc8e4, #f59e0b;
 
 @for $i from 1 through 14 {
   .confetti-piece:nth-child(#{$i}) {

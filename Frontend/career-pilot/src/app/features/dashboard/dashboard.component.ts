@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApplicationsService } from '../applications/applications.service';
 import { InterviewsService } from '../interviews/interviews.service';
@@ -7,16 +7,17 @@ import { ApplicationStatus } from '../../shared/models';
 import { StatCardComponent } from '../../shared/components/stat-card/stat-card.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
+import { attentionItems } from '../../shared/utils/pipeline.util';
 import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
 
 const RADIUS = 58; // Must match the <circle r="58"> in the template.
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 const STATUS_CHART_COLORS: Record<ApplicationStatus, string> = {
-  Applied: '#2563eb',
-  Interviewing: '#d97706',
-  Offer: '#16a34a',
-  Rejected: '#dc2626'
+  Applied: 'var(--color-info)',
+  Interviewing: 'var(--color-warning)',
+  Offer: 'var(--color-success)',
+  Rejected: 'var(--color-danger)'
 };
 
 interface ChartSegment {
@@ -32,6 +33,7 @@ interface ChartSegment {
   standalone: true,
   imports: [RouterLink, StatCardComponent, StatusBadgeComponent, EmptyStateComponent, TimeAgoPipe],
   templateUrl: './dashboard.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dashboard.component.scss'
 })
 export class DashboardComponent {
@@ -54,6 +56,8 @@ export class DashboardComponent {
     );
     return messages.length > 0 ? [...new Set(messages)].join(' ') : null;
   });
+
+  readonly attention = computed(() => attentionItems(this.applications(), this.interviews(), this.followUps()).slice(0, 5));
 
   readonly totalCount = computed(() => this.applications().length);
   readonly appliedCount = computed(() => this.countByStatus('Applied'));

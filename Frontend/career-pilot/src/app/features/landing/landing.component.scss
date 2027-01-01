@@ -1,0 +1,204 @@
+// The landing page is one fixed scene, so it keeps its own colours in both themes.
+.landing {
+  --ink: #0d2b2e;
+  --paper: #eaf1ef;
+  --signal: #ff8a5c;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 clamp(20px, 5vw, 72px);
+  color: var(--paper);
+  background: var(--ink) url('/route.svg') right -40px top 40px / 56vw auto no-repeat;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 0;
+}
+
+.brand {
+  font-size: 20px;
+  font-weight: 700;
+  font-stretch: 120%;
+}
+
+.sign-in {
+  padding: 10px 4px;
+  font-weight: 600;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+  padding: clamp(40px, 9vh, 110px) 0 clamp(48px, 9vh, 100px);
+
+  h1 {
+    font-size: clamp(38px, 4.8vw, 66px);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+}
+
+.hero-copy > p {
+  max-width: 48ch;
+  margin-top: 20px;
+  font-size: 17.5px;
+  line-height: 1.55;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 28px;
+
+  app-demo-button {
+    --color-accent: var(--signal);
+    --color-accent-hover: #ffa884;
+    --color-on-accent: #1d0d05;
+    --color-text-muted: var(--paper);
+    --color-danger: #ffc2ad;
+    max-width: 260px;
+  }
+}
+
+.ghost {
+  color: var(--paper);
+  border-color: rgba(234, 241, 239, 0.45);
+
+  &:hover {
+    border-color: var(--paper);
+  }
+}
+
+.hero-copy > .hero-note {
+  margin-top: 16px;
+  font-size: 14px;
+  color: #b3c8c6;
+}
+
+.departures {
+  width: 100%;
+  border-collapse: collapse;
+  background: #071c1f;
+  border: 1px solid #29494b;
+  border-radius: 10px;
+  font-size: 15px;
+
+  caption {
+    padding-bottom: 10px;
+    font-size: 14px;
+    text-align: left;
+    color: #b3c8c6;
+  }
+
+  th,
+  td {
+    padding: 14px 18px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    font-size: 13px;
+    font-weight: 600;
+    color: #93adab;
+  }
+
+  td {
+    border-top: 1px solid #1c3a3c;
+
+    span {
+      display: block;
+      font-size: 13.5px;
+      color: #b3c8c6;
+    }
+  }
+
+  tbody td:nth-child(2) {
+    font-weight: 700;
+    font-stretch: 112%;
+  }
+}
+
+// Rows turn over one after another, like a departures board updating.
+@media (prefers-reduced-motion: no-preference) {
+  .departures tbody td {
+    animation: flap 0.45s ease-out backwards;
+  }
+
+  @for $i from 1 through 4 {
+    .departures tbody tr:nth-child(#{$i}) td {
+      animation-delay: #{$i * 0.14}s;
+    }
+  }
+}
+
+@keyframes flap {
+  from {
+    transform: perspective(500px) rotateX(-90deg);
+  }
+}
+
+.status-applied { color: #7fd3ea; }
+.status-interviewing { color: #ffd166; }
+.status-offer { color: #7be0a0; }
+.status-rejected { color: #ff9d8a; }
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 56px);
+  padding: 36px 0 56px;
+  border-top: 1px solid #29494b;
+
+  h2 {
+    font-size: 19px;
+  }
+
+  p {
+    margin-top: 8px;
+    line-height: 1.55;
+    color: #c9d9d7;
+  }
+}
+
+footer {
+  padding: 22px 0;
+  font-size: 14px;
+  color: #b3c8c6;
+}
+
+:focus-visible {
+  outline-color: var(--signal);
+}
+
+@media (max-width: 860px) {
+  .landing {
+    background-image: none;
+  }
+
+  .hero,
+  .features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .departures th,
+  .departures td {
+    padding: 12px;
+  }
+}

@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RecruitersService } from '../recruiters.service';
 import { Recruiter } from '../../../shared/models';
@@ -11,6 +11,7 @@ import { resolveApiErrorMessage } from '../../../shared/utils/api-error.util';
   standalone: true,
   imports: [ReactiveFormsModule, AutofocusDirective],
   templateUrl: './recruiter-quick-add.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './recruiter-quick-add.component.scss'
 })
 export class RecruiterQuickAddComponent {

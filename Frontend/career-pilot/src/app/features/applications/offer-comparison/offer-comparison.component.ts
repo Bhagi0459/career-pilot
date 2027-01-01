@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApplicationsService } from '../applications.service';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
@@ -10,6 +10,7 @@ import { TimeAgoPipe } from '../../../shared/pipes/time-ago.pipe';
   standalone: true,
   imports: [RouterLink, EmptyStateComponent, LoadingSpinnerComponent, TimeAgoPipe],
   templateUrl: './offer-comparison.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './offer-comparison.component.scss'
 })
 export class OfferComparisonComponent {

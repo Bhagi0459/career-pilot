@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, inject, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CompaniesService } from '../companies.service';
 import { Company } from '../../../shared/models';
@@ -11,6 +11,7 @@ import { resolveApiErrorMessage } from '../../../shared/utils/api-error.util';
   standalone: true,
   imports: [ReactiveFormsModule, AutofocusDirective],
   templateUrl: './company-quick-add.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './company-quick-add.component.scss'
 })
 export class CompanyQuickAddComponent {

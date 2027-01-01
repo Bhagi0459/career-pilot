@@ -1,8 +1,6 @@
 // Mirrors the real stat-card's internal spacing (see stat-card.component.scss) closely enough
 // that swapping the skeleton for the real `<app-stat-card>` once data arrives doesn't visibly
-// jump. Uses the plain global .card class rather than .stat-card, since .stat-card's own glass/
-// glow styling is scoped to StatCardComponent's template and wouldn't apply to a lookalike <div>
-// here.
+// jump.
 .skeleton-stat-card {
   display: flex;
   flex-direction: column;
@@ -51,7 +49,7 @@
 // sitting at its own natural height and leaving a ragged bottom edge where the shorter one ends.
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-lg);
   align-items: stretch;
 
@@ -66,7 +64,7 @@
   }
 
   @media (max-width: 700px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -254,4 +252,28 @@
   font-size: 13px;
   color: var(--color-text-muted);
   white-space: nowrap;
+}
+
+.attention {
+  margin-bottom: var(--space-lg);
+
+  h3 {
+    margin-bottom: var(--space-sm);
+  }
+
+  .btn {
+    flex-shrink: 0;
+  }
+
+  strong,
+  .mini-list-sub {
+    white-space: normal;
+  }
+
+  @media (max-width: 560px) {
+    li {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
 }

@@ -16,9 +16,8 @@
   width: 30px;
   height: 30px;
   border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, #818cf8, #c084fc);
-  box-shadow: 0 0 16px -2px rgba(139, 142, 245, 0.7);
-  color: #fff;
+  background: #ff8a5c;
+  color: #1d0d05;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -28,6 +27,7 @@
 .brand-name {
   font-size: 17px;
   font-weight: 700;
+  font-stretch: 116%;
   color: #fff;
   white-space: nowrap;
 }
@@ -62,13 +62,7 @@
 .sidebar {
   width: var(--sidebar-width);
   flex-shrink: 0;
-  // A subtle diagonal deepening plus two low-opacity glow blobs, rather than the flat single
-  // color this used to be - kept dark and mostly opaque (not glassy like the cards) since nav
-  // labels need to stay highly legible regardless of what's scrolling past behind it.
-  background:
-    radial-gradient(at 15% 0%, rgba(129, 140, 248, 0.25) 0, transparent 40%),
-    radial-gradient(at 100% 90%, rgba(45, 212, 191, 0.12) 0, transparent 45%),
-    linear-gradient(180deg, var(--color-sidebar) 0%, #05060d 100%);
+  background: var(--color-sidebar);
   color: var(--color-sidebar-text);
   padding: var(--space-lg) var(--space-md);
   position: sticky;
@@ -139,9 +133,8 @@ nav a {
   }
 
   &.active {
-    background: linear-gradient(135deg, rgba(129, 140, 248, 0.4), rgba(192, 132, 252, 0.28));
-    box-shadow: 0 0 20px -6px rgba(139, 142, 245, 0.6);
-    color: #fff;
+    background: var(--color-sidebar-active);
+    color: #ffb394;
   }
 }
 
@@ -189,10 +182,8 @@ nav a {
 }
 
 .topbar {
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border-bottom: 1px solid var(--glass-border);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
   padding: 16px var(--space-xl);
   display: flex;
   align-items: center;
@@ -203,11 +194,6 @@ nav a {
   z-index: 10;
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .topbar {
-    background: var(--color-surface);
-  }
-}
 
 .page-title {
   font-size: 20px;

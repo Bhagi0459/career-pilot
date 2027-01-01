@@ -12,12 +12,9 @@ three pieces of this app. Two of them are connected directly to this GitHub repo
 | **Render** | `origin/main` on GitHub, the `Backend/CareerPilot.Api` folder | Builds the Docker image (`Dockerfile`), starts a new container, swaps traffic to it |
 | **Neon** | Nothing — it's just a database | Does not deploy anything; migrations are applied to it manually (below) |
 
-There is **no separate CI/CD pipeline file** in this project (no GitHub Actions workflow) — the
-"pipeline" is entirely each hosting provider's own built-in "watch this branch and rebuild"
-behavior. This is a reasonable, common choice for a solo project at this scale: it's zero
-configuration to set up, at the cost of not running automated tests as a *gate* before deploy (the
-backend test suite exists and can be run manually with `dotnet test`, but nothing currently stops
-a push from deploying even if those tests would fail).
+GitHub Actions (`.github/workflows/tests.yml`) runs the backend and frontend tests on every pull
+request and every push to `main`. It reports, it does not block: Vercel and Render still deploy a
+push to `main` on their own, so check that the pull request is green before merging.
 
 ## The actual deploy flow, step by step
 
@@ -89,6 +86,9 @@ stored outside the project folder, in your user profile, referenced by a GUID in
 file — so it's tied to the project without living inside it). In production on Render, the exact
 same configuration keys are set as **environment variables** on the service itself, through
 Render's dashboard — never in code, never in git history.
+
+The AI features need one more variable on Render, `Ai__ApiKey`. It is optional: without it the AI
+endpoints answer 503 and the rest of the app is unaffected.
 
 .NET's configuration system reads both the same way, using a naming convention: a config key like
 `Jwt:Key` becomes the environment variable `Jwt__Key` (double underscore stands in for the colon,

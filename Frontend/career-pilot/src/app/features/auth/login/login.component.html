@@ -38,7 +38,12 @@
           {{ loading() ? 'Signing in…' : 'Sign in' }}
         </button>
       </div>
+      @if (loading()) {
+        <p class="wake-notice">Waking up the server. The first visit can take up to a minute.</p>
+      }
     </form>
+
+    <app-demo-button class="login-demo" variant="btn-secondary" />
 
     <p class="auth-footer">Don't have an account? <a routerLink="/register">Create one</a></p>
   </div>
