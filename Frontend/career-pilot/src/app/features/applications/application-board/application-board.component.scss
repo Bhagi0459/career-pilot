@@ -4,6 +4,7 @@
   gap: var(--space-md);
   align-items: stretch;
   overflow-x: auto;
+  position: relative; // keeps the cards' sr-only labels inside this scroller, not widening the page
   padding-bottom: var(--space-sm);
 
   @media (max-width: 640px) {
