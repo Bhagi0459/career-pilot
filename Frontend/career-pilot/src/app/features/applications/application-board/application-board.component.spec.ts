@@ -15,6 +15,8 @@ describe('ApplicationBoardComponent', () => {
   let httpMock: HttpTestingController;
 
   beforeEach(() => {
+    // The browser runs the update a frame later; here it runs at once.
+    spyOn(document, 'startViewTransition').and.callFake(((update: () => void) => update()) as never);
     TestBed.configureTestingModule({
       imports: [ApplicationBoardComponent],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
@@ -46,6 +48,7 @@ describe('ApplicationBoardComponent', () => {
     request.flush(null);
     fixture.detectChanges();
     expect(cardsIn('Offer')).toBe(1);
+    expect(fixture.nativeElement.querySelector('.fly-by').textContent).toContain('Offer from Acme');
   });
 
   it('puts the card back and says so when saving fails', () => {

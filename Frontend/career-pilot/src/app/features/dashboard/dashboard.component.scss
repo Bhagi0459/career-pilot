@@ -1,20 +1,102 @@
-// Mirrors the real stat-card's internal spacing (see stat-card.component.scss) closely enough
-// that swapping the skeleton for the real `<app-stat-card>` once data arrives doesn't visibly
-// jump.
-.skeleton-stat-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+// One fixed scene, like the signed-out pages, so it keeps its own colours in both themes.
+.hero {
+  display: grid;
+  grid-template-rows: minmax(290px, auto) auto;
+  margin-bottom: var(--space-lg);
+  overflow: hidden;
+  border-radius: 20px;
+  background: #0d2b2e;
+  color: #f2f7f6;
 }
 
-.skeleton-stat-label {
-  width: 70%;
-  height: 11px;
+.hero-scene {
+  grid-area: 1 / 1;
+  min-height: 0;
+  contain: size;
 }
 
-.skeleton-stat-value {
-  width: 40%;
-  height: 26px;
+.hero-copy {
+  position: relative;
+  grid-area: 1 / 1;
+  padding: 32px;
+  text-shadow: 0 1px 14px rgba(8, 25, 28, 0.7);
+
+  h2 {
+    font-size: clamp(30px, 4vw, 48px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    min-height: 1.5em;
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .btn {
+    margin-top: 20px;
+    background: #ff8a5c;
+    color: #1d0d05;
+    text-shadow: none;
+  }
+}
+
+.stages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: #0a2023;
+
+  // The stage tones have to read on the dark strip in either theme.
+  --color-surface: transparent;
+  --color-border: transparent;
+  --color-text-muted: #b9cccb;
+  --color-info: #7fd3ea;
+  --color-warning: #ffd166;
+  --color-success: #86e0a0;
+  --color-danger: #ff9d8a;
+
+  a {
+    display: block;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    &:focus-visible {
+      outline-color: #ff8a5c;
+      outline-offset: -3px;
+    }
+  }
+}
+
+@media (max-width: 700px) {
+  // No room beside the words, so the scene gets its own strip above them.
+  .hero {
+    grid-template-rows: 190px auto auto;
+  }
+
+  .hero-copy {
+    grid-area: 2 / 1;
+    padding: 20px;
+  }
+
+  .stages {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+
+    li {
+      grid-column: span 2;
+    }
+
+    li:nth-child(n + 4) {
+      grid-column: span 3;
+    }
+  }
 }
 
 .skeleton-heading {

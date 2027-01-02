@@ -26,7 +26,7 @@
         (cdkDropListDropped)="onDrop($event)"
       >
         @for (application of column.cards; track application.id) {
-          <article class="board-card" cdkDrag [cdkDragData]="application" [cdkDragStartDelay]="dragDelay">
+          <article class="board-card" [style.view-transition-name]="'card-' + application.id" cdkDrag [cdkDragData]="application" [cdkDragStartDelay]="dragDelay">
             <a class="board-card-title" [routerLink]="['/applications', application.id, 'edit']" draggable="false">
               {{ application.roleTitle }}
             </a>
@@ -42,7 +42,7 @@
             }
             <label class="board-card-move">
               <span>Move<span class="sr-only"> {{ application.roleTitle }} at {{ application.companyName }}</span></span>
-              <select #target (change)="move(application, $any(target.value))">
+              <select #target (change)="glide(application, $any(target.value))">
                 @for (status of statuses; track status) {
                   <option [value]="status" [selected]="status === application.status">{{ status }}</option>
                 }
@@ -56,3 +56,11 @@
     </section>
   }
 </div>
+
+@if (offerFrom(); as company) {
+  <!-- Announced in words by the live announcer, so this stays visual. -->
+  <div class="fly-by" aria-hidden="true" (animationend)="offerFrom.set(null)">
+    <svg viewBox="0 0 120 70" width="120" height="70"><path fill="#fff3ea" d="M118 34 4 4l34 26Z" /><path fill="#d96a3c" d="M118 34 38 30l6 34Z" /><path fill="#f3d5c4" d="M118 34 44 64l16-24Z" /></svg>
+    <span>Offer from {{ company }}</span>
+  </div>
+}

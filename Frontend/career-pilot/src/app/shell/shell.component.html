@@ -1,7 +1,7 @@
 <div class="app-layout">
   <header class="mobile-bar">
     <div class="brand">
-      <span class="brand-mark">CP</span>
+      <span class="brand-mark"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M22 2 1.5 10.2l6.3 2.7L18 6l-8 8.4V21l3.4-4.3 4.6 2L22 2Z" /></svg></span>
       <span class="brand-name">CareerPilot</span>
     </div>
     <button
@@ -20,11 +20,12 @@
 
   <aside class="sidebar" [class.open]="mobileNavOpen()">
     <div class="brand brand-desktop">
-      <span class="brand-mark">CP</span>
+      <span class="brand-mark"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M22 2 1.5 10.2l6.3 2.7L18 6l-8 8.4V21l3.4-4.3 4.6 2L22 2Z" /></svg></span>
       <span class="brand-name">CareerPilot</span>
     </div>
 
     <nav id="primary-nav">
+      <span class="nav-marker" aria-hidden="true"></span>
       <ul>
         <li>
           <a routerLink="/dashboard" routerLinkActive="active" (click)="closeMobileNav()">
@@ -156,7 +157,7 @@
 
   <div class="main-content">
     <header class="topbar">
-      <h1 class="page-title">{{ pageTitle() }}</h1>
+      <h1 class="sr-only">{{ pageTitle() }}</h1>
 
       <div class="topbar-user">
         <app-quick-search />

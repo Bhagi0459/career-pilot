@@ -7,11 +7,7 @@ const COLUMNS = 11; // each side of the centre line
 const ROWS = 24;
 const PLANE_Z = 5.4;
 const GATE_GAP = 15;
-const GATES = [
-  { label: 'Applied', color: '120, 200, 222' },
-  { label: 'Interview', color: '255, 196, 110' },
-  { label: 'Offer', color: '134, 224, 160' }
-];
+const GATE_COLORS = ['120, 200, 222', '255, 196, 110', '134, 224, 160'];
 const SKY = [13, 43, 46];
 const HAZE = [196, 104, 72];
 
@@ -46,6 +42,8 @@ const mix = (a: number[], b: number[], t: number) => `rgb(${a.map((v, i) => Math
 export class FlightSceneComponent {
   /** Where the flight path meets the horizon, as a fraction of the width. */
   readonly centre = input(0.5);
+  /** What the three gates say, in flying order. */
+  readonly labels = input(['Applied', 'Interview', 'Offer']);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -105,11 +103,20 @@ export class FlightSceneComponent {
           this.draw(context);
           frame = requestAnimationFrame(tick);
         };
-        if (!this.still) frame = requestAnimationFrame(tick);
+        // Scrolled out of view, the scene rests instead of using battery.
+        const visible = new IntersectionObserver(([entry]) => {
+          cancelAnimationFrame(frame);
+          if (entry.isIntersecting && !this.still) {
+            last = performance.now();
+            frame = requestAnimationFrame(tick);
+          }
+        });
+        visible.observe(canvas);
 
         destroyRef.onDestroy(() => {
           cancelAnimationFrame(frame);
           resize.disconnect();
+          visible.disconnect();
           removeEventListener('pointermove', steer);
         });
       })
@@ -184,7 +191,9 @@ export class FlightSceneComponent {
         planeDrawn = true;
       }
       if (z < 0.9) continue;
-      const gate = GATES[((g % GATES.length) + GATES.length) % GATES.length];
+      const stage = ((g % 3) + 3) % 3;
+      const color = GATE_COLORS[stage];
+      const label = this.labels()[stage];
       const world = g * GATE_GAP;
       const turn = this.distance * 0.06 * (g % 2 ? 1 : -1);
       const ring = (radius: number) =>
@@ -197,7 +206,7 @@ export class FlightSceneComponent {
         trace(ring(1.75));
         c.lineWidth = (thickness / z) * focal;
         c.lineJoin = 'round';
-        c.strokeStyle = `rgba(${gate.color}, ${alpha * fade})`;
+        c.strokeStyle = `rgba(${color}, ${alpha * fade})`;
         c.stroke();
       }
       const [labelX, labelY] = project([pathX(world), pathY(world) + 1.95, z]);
@@ -205,9 +214,9 @@ export class FlightSceneComponent {
       c.textAlign = 'center';
       c.lineWidth = (0.12 / z) * focal;
       c.strokeStyle = `rgba(8, 25, 28, ${0.85 * fade})`;
-      c.strokeText(gate.label, labelX, labelY);
-      c.fillStyle = `rgba(${gate.color}, ${fade})`;
-      c.fillText(gate.label, labelX, labelY);
+      c.strokeText(label, labelX, labelY);
+      c.fillStyle = `rgba(${color}, ${fade})`;
+      c.fillText(label, labelX, labelY);
     }
     if (!planeDrawn) this.drawPlane(trace, c, planeX, planeY);
   }

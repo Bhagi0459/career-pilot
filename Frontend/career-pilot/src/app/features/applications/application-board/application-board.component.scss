@@ -75,15 +75,27 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   cursor: grab;
+  animation: fadeInUp 0.35s ease backwards;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, translate 0.2s ease;
 
   &:hover {
     border-color: var(--tone);
+    box-shadow: var(--shadow-md);
+    translate: 0 -2px;
+  }
+
+  @for $i from 2 through 6 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{($i - 1) * 60}ms;
+    }
   }
 
   // The dragged copy is moved to <body>, outside .column, so it needs its own edge and lift.
   &.cdk-drag-preview {
     border-color: var(--color-accent);
     box-shadow: var(--shadow-lg);
+    rotate: 3deg;
+    animation: none;
     cursor: grabbing;
   }
 
@@ -146,4 +158,33 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
   }
+}
+
+.fly-by {
+  position: fixed;
+  left: 0;
+  bottom: 22vh;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-direction: row-reverse;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+  animation: fly-by 2.8s cubic-bezier(0.35, 0.1, 0.5, 1) both;
+
+  span {
+    padding: 8px 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: #06280f;
+    background: #86e0a0;
+    border-radius: 999px;
+  }
+}
+
+@keyframes fly-by {
+  from { transform: translate(-100%, 12vh) rotate(-8deg); }
+  50% { transform: translate(calc(50vw - 50%), -4vh) rotate(-4deg); }
+  to { transform: translate(100vw, -38vh) rotate(-16deg); }
 }

@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
-import { FlightSceneComponent } from './flight-scene.component';
+import { FlightSceneComponent } from '../../../shared/components/flight-scene/flight-scene.component';
 
 interface Scene {
   headline: string;

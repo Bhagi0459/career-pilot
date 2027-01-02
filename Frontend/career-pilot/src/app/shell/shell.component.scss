@@ -79,6 +79,7 @@
 }
 
 nav {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -138,6 +139,35 @@ nav a {
   }
 }
 
+.nav-marker {
+  display: none;
+}
+
+// One highlight that glides to the page you open, instead of blinking from link to link.
+@supports (top: anchor(top)) {
+  nav a {
+    position: relative;
+  }
+
+  nav a.active {
+    anchor-name: --active-page;
+    background: none;
+  }
+
+  .nav-marker {
+    display: block;
+    position: absolute;
+    position-anchor: --active-page;
+    top: anchor(top);
+    left: 0;
+    right: 0;
+    height: anchor-size(height);
+    border-radius: var(--radius-sm);
+    background: var(--color-sidebar-active);
+    transition: top 0.38s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+}
+
 // Same control family as `nav a` above (icon + label, full-width, no default button chrome) so
 // the toggle reads as another nav item rather than a visually distinct control.
 .theme-toggle {
@@ -182,9 +212,9 @@ nav a {
 }
 
 .topbar {
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-  padding: 16px var(--space-xl);
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  backdrop-filter: blur(12px);
+  padding: 14px var(--space-xl);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -195,20 +225,15 @@ nav a {
 }
 
 
-.page-title {
-  font-size: 20px;
-  font-weight: 700;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .topbar-user {
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  flex-shrink: 0;
+  flex: 1;
+
+  app-quick-search {
+    margin-right: auto;
+  }
 }
 
 .user-info {
@@ -290,10 +315,6 @@ nav a {
 
   .topbar {
     padding: 14px var(--space-md);
-  }
-
-  .page-title {
-    font-size: 17px;
   }
 
   .user-email {

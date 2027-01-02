@@ -1,10 +1,22 @@
-<div class="page-header">
-  <div>
-    <h2>Dashboard</h2>
-    <p class="page-subtitle">A snapshot of your job search — applications, pipeline, and what's coming up.</p>
+<section class="hero">
+  <app-flight-scene class="hero-scene" [centre]="narrow ? 0.5 : 0.72" [labels]="gateLabels()" />
+  <div class="hero-copy">
+    <h2>{{ greeting }}{{ firstName() ? ', ' + firstName() : '' }}</h2>
+    @if (!loading()) {
+      <p>{{ summary() }}</p>
+    }
+    <a routerLink="/applications/new" class="btn btn-primary">+ Add Application</a>
   </div>
-  <a routerLink="/applications/new" class="btn btn-primary">+ Add Application</a>
-</div>
+  <ul class="stages" aria-label="Applications by stage">
+    @for (stage of stages(); track stage.label) {
+      <li>
+        <a routerLink="/applications/board">
+          <app-stat-card [label]="stage.label" [value]="stage.count" [accent]="stage.accent" />
+        </a>
+      </li>
+    }
+  </ul>
+</section>
 
 @if (error()) {
   <div class="error-banner">{{ error() }}</div>
@@ -12,15 +24,6 @@
 
 @if (loading()) {
   <span class="sr-only" role="status">Loading…</span>
-  <div class="stats-grid" aria-hidden="true">
-    @for (i of [1, 2, 3, 4, 5]; track i) {
-      <div class="card skeleton-stat-card">
-        <span class="skeleton skeleton-stat-label"></span>
-        <span class="skeleton skeleton-stat-value"></span>
-      </div>
-    }
-  </div>
-
   <div class="dashboard-grid" aria-hidden="true">
     <div class="card chart-card">
       <span class="skeleton skeleton-heading"></span>
@@ -38,14 +41,6 @@
     }
   </div>
 } @else {
-  <div class="stats-grid">
-    <app-stat-card label="Total Applications" [value]="totalCount()" accent="purple" />
-    <app-stat-card label="Applied" [value]="appliedCount()" accent="blue" />
-    <app-stat-card label="Interviewing" [value]="interviewingCount()" accent="amber" />
-    <app-stat-card label="Rejected" [value]="rejectedCount()" accent="red" />
-    <app-stat-card label="Offers" [value]="offerCount()" accent="green" />
-  </div>
-
   @if (attention().length > 0) {
     <section class="card attention">
       <h3>Needs attention</h3>
