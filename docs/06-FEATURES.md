@@ -31,7 +31,7 @@ emails are registered.
 
 **Files:** `features/dashboard/*`.
 
-The landing page after login: total application count, a status breakdown (Applied /
+The landing page after login: total application count, a status breakdown (Saved / Applied /
 Interviewing / Rejected / Offer) as both stat cards and a donut chart, the 5 most recent
 applications, the next 5 upcoming interviews, and the next 5 upcoming follow-ups. Everything here
 is **read-only and computed** — this page doesn't own any data itself, it pulls already-loaded
@@ -69,7 +69,7 @@ record in the form — without ever navigating away or losing what you'd already
 
 **Files:** `features/applications/*`, `Controllers/JobApplicationsController.cs`.
 
-The core resource everything else hangs off. Each application tracks a role, a status (Applied /
+The core resource everything else hangs off. Each application tracks a role, a status (Saved / Applied /
 Interviewing / Rejected / Offer), the company, an optional recruiter, applied date, country,
 notes, and — added for offer comparison — salary, work mode, decision deadline, and benefits.
 

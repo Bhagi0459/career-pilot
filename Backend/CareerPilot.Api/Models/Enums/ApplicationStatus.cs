@@ -5,5 +5,7 @@ public enum ApplicationStatus
     Applied,
     Interviewing,
     Rejected,
-    Offer
+    Offer,
+    // Last, because the database stores these as numbers.
+    Saved
 }

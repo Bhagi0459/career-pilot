@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using CareerPilot.Api.Data;
 using CareerPilot.Api.Dtos;
 using CareerPilot.Api.Models.Enums;
@@ -20,6 +21,9 @@ public class CareerAgent(AppDbContext db, ILlmClient llm)
     private const int MaxActions = 5;
     private const int MaxRows = 60;
 
+    // Every turn sends all earlier results again, and the provider limits tokens per minute.
+    private static readonly JsonSerializerOptions Compact = new() { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
+
     private static readonly JsonArray Tools =
     [
         Tool("list_applications", "List the user's job applications with status, dates and ids."),
@@ -28,7 +32,7 @@ public class CareerAgent(AppDbContext db, ILlmClient llm)
         Tool("propose_follow_up", "Suggest a follow-up reminder. The user must approve it before it is saved.",
             ("applicationId", "integer"), ("note", "string"), ("dueDate", "string")),
         Tool("propose_status_change",
-            "Suggest a new status (Applied, Interviewing, Offer or Rejected). The user must approve it before it is saved.",
+            "Suggest a new status (Saved, Applied, Interviewing, Offer or Rejected). The user must approve it before it is saved.",
             ("applicationId", "integer"), ("status", "string"))
     ];
 
@@ -102,7 +106,7 @@ public class CareerAgent(AppDbContext db, ILlmClient llm)
                 {
                     a.Id, a.RoleTitle, a.Company, Status = a.Status.ToString(),
                     Applied = Day(a.AppliedDate), OfferDeadline = a.OfferDeadline is { } deadline ? Day(deadline) : null
-                }));
+                }), Compact);
 
             case "list_interviews":
                 var interviews = await db.Interviews
@@ -165,7 +169,7 @@ public class CareerAgent(AppDbContext db, ILlmClient llm)
         {
             if (!Enum.TryParse<ApplicationStatus>(args!["status"]?.ToString(), true, out var status) || !Enum.IsDefined(status))
             {
-                return "Error: status must be Applied, Interviewing, Offer or Rejected.";
+                return "Error: status must be Saved, Applied, Interviewing, Offer or Rejected.";
             }
             if (status == application.Status) return "Error: the application already has that status.";
 

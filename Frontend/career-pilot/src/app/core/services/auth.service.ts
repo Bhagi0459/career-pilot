@@ -52,6 +52,12 @@ export class AuthService {
       .pipe(tap((response) => this.setAuth(response)));
   }
 
+  signInWithGoogle(credential: string): Observable<AuthResponse> {
+    return this.http
+      .post<AuthResponse>(`${environment.apiUrl}/auth/google`, { credential })
+      .pipe(tap((response) => this.setAuth(response)));
+  }
+
   startDemo(): Observable<AuthResponse> {
     return this.http
       .post<AuthResponse>(`${environment.apiUrl}/auth/demo`, {})

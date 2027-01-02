@@ -58,6 +58,11 @@ describe('buildInsights', () => {
     ]);
   });
 
+  it('leaves out saved jobs, which were never sent', () => {
+    const result = buildInsights([app(1, { status: 'Saved' }), app(2, {})], [], 1, NOW);
+    expect([result.total, result.weeks[0].count, result.workModes[0].total]).toEqual([1, 1, 1]);
+  });
+
   it('puts Sunday and Monday in different weeks', () => {
     const { weeks } = buildInsights(
       [app(1, { appliedDate: '2027-01-10T00:00:00Z' }), app(2, { appliedDate: '2027-01-11T00:00:00Z' })],

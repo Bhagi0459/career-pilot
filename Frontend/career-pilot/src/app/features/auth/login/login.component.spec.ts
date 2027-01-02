@@ -53,4 +53,19 @@ describe('LoginComponent error handling', () => {
 
     expect(component.errorMessage()).toBe('Something went wrong on our end. Please try again later.');
   });
+
+  it('asks for the password once when Google matches an existing account, then sends both', () => {
+    component.google('google-token');
+    httpMock
+      .expectOne(`${environment.apiUrl}/auth/google`)
+      .flush({ message: 'exists', email: 'asha@example.com' }, { status: 409, statusText: 'Conflict' });
+    expect(component.form.controls.email.value).toBe('asha@example.com');
+
+    component.form.controls.password.setValue('whatever123');
+    component.submit();
+    const login = httpMock.expectOne(`${environment.apiUrl}/auth/login`);
+    expect(login.request.body.googleCredential).toBe('google-token');
+    login.flush({ message: 'expired' }, { status: 400, statusText: 'Bad Request' });
+    expect(component.linking()).toBeNull();
+  });
 });

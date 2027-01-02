@@ -58,7 +58,7 @@ template reads. See [05-FRONTEND.md](./05-FRONTEND.md).
 `GET /api/companies`.
 
 **Enum** — A type representing a fixed set of named values (e.g. `ApplicationStatus` can only be
-`Applied`, `Interviewing`, `Rejected`, or `Offer` — never anything else).
+`Saved`, `Applied`, `Interviewing`, `Rejected`, or `Offer` — never anything else).
 
 **Foreign key** — A column in one database table that stores the ID of a row in another table,
 creating a link between them (e.g. `Recruiter.CompanyId` points at a row in `Companies`). See

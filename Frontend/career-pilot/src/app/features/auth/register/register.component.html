@@ -1,11 +1,13 @@
 <div class="auth-page">
   <div class="auth-card">
-    <div class="auth-logo">CareerPilot</div>
-    <p class="auth-subtitle">Create an account to start tracking applications.</p>
+    <h1 class="auth-title">Create your account</h1>
+    <p class="auth-subtitle">Already have one? <a routerLink="/login">Sign in</a></p>
 
     @if (errorMessage()) {
-      <div class="error-banner">{{ errorMessage() }}</div>
+      <div class="error-banner" role="alert">{{ errorMessage() }}</div>
     }
+
+    <app-google-button (credential)="google($event)" />
 
     <form [formGroup]="form" (ngSubmit)="submit()">
       <div class="form-field">
@@ -45,8 +47,9 @@
           {{ loading() ? 'Creating account…' : 'Create account' }}
         </button>
       </div>
+      @if (loading()) {
+        <p class="wake-notice">Waking up the server. The first visit can take up to a minute.</p>
+      }
     </form>
-
-    <p class="auth-footer">Already have an account? <a routerLink="/login">Sign in</a></p>
   </div>
 </div>

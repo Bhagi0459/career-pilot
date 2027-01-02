@@ -10,7 +10,7 @@ import { TimeAgoPipe } from '../../../shared/pipes/time-ago.pipe';
 import { resolveApiErrorMessage } from '../../../shared/utils/api-error.util';
 
 // Pipeline order, unlike APPLICATION_STATUSES which follows the API's enum.
-const BOARD_ORDER: ApplicationStatus[] = ['Applied', 'Interviewing', 'Offer', 'Rejected'];
+const BOARD_ORDER: ApplicationStatus[] = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Rejected'];
 
 @Component({
   selector: 'app-application-board',

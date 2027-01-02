@@ -15,6 +15,8 @@ export interface RegisterRequest {
 export interface LoginRequest {
   email: string;
   password: string;
+  /** Connects this Google account once the password is confirmed. */
+  googleCredential?: string;
 }
 
 export interface ForgotPasswordRequest {

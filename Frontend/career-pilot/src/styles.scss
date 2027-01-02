@@ -105,8 +105,7 @@ body {
 body,
 .card,
 .sidebar,
-.topbar,
-.auth-card {
+.topbar {
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
@@ -114,8 +113,7 @@ body,
 h1,
 h2,
 h3,
-h4,
-.auth-logo {
+h4 {
   margin: 0;
   font-weight: 650;
   font-stretch: 116%;
@@ -454,6 +452,15 @@ a {
   font-size: 14px;
 }
 
+.info-banner {
+  background: var(--color-info-bg);
+  color: var(--color-info);
+  border-radius: var(--radius-sm);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+  font-size: 14px;
+}
+
 .success-banner {
   background: var(--color-success-bg);
   color: var(--color-success);
@@ -653,37 +660,34 @@ table.data-table {
   }
 }
 
+// The signed-out pages sit inside the auth shell, which supplies the background and the panel.
 .auth-page {
-  min-height: 100vh;
   display: flex;
-  align-items: center;
   justify-content: center;
-  // The dashed route is the app's signature mark; the landing page uses it too.
-  background: #0d2b2e url('/route.svg') center / cover no-repeat;
   padding: var(--space-lg);
+  animation: fadeInUp 0.45s 0.2s ease both;
 }
 
 .auth-card {
   width: 100%;
   max-width: 400px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  padding: var(--space-xl);
 }
 
-
-.auth-logo {
-  font-size: 22px;
-  font-weight: 700;
-  margin-bottom: var(--space-xs);
+.auth-title {
+  font-size: 30px;
+  letter-spacing: -0.01em;
+  margin-bottom: var(--space-sm);
 }
 
 .auth-subtitle {
   color: var(--color-text-muted);
   font-size: 14px;
   margin-bottom: var(--space-lg);
+
+  a {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
 }
 
 .auth-footer {

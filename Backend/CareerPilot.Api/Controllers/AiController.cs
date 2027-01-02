@@ -32,7 +32,12 @@ public class AiController(AppDbContext db, ILlmClient llm, CareerAgent agent) : 
         }
 
         var executed = await next();
-        if (executed.Exception is LlmException)
+        if (executed.Exception is LlmBusyException)
+        {
+            executed.ExceptionHandled = true;
+            executed.Result = StatusCode(StatusCodes.Status503ServiceUnavailable, new { message = "The AI is at its free limit right now. Please try again in a minute." });
+        }
+        else if (executed.Exception is LlmException)
         {
             executed.ExceptionHandled = true;
             executed.Result = StatusCode(StatusCodes.Status502BadGateway, new { message = "The AI service didn't answer properly. Please try again." });

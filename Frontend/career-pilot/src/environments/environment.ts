@@ -1,4 +1,6 @@
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:5287/api'
+  apiUrl: 'http://localhost:5287/api',
+  /** Public id from Google Cloud; must match Google:ClientId on the API. Empty hides the Google button. */
+  googleClientId: ''
 };

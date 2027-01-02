@@ -1,6 +1,6 @@
 .board {
   display: grid;
-  grid-template-columns: repeat(4, minmax(230px, 1fr));
+  grid-template-columns: repeat(5, minmax(175px, 1fr));
   gap: var(--space-md);
   align-items: stretch;
   overflow-x: auto;
@@ -8,7 +8,7 @@
   padding-bottom: var(--space-sm);
 
   @media (max-width: 640px) {
-    grid-template-columns: repeat(4, 82%);
+    grid-template-columns: repeat(5, 82%);
     scroll-snap-type: x proximity;
   }
 }
@@ -24,6 +24,7 @@
   scroll-snap-align: start;
 }
 
+.column-saved { --tone: var(--color-text-muted); }
 .column-interviewing { --tone: var(--color-warning); }
 .column-offer { --tone: var(--color-success); }
 .column-rejected { --tone: var(--color-danger); }

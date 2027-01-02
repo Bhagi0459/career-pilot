@@ -14,6 +14,7 @@ const RADIUS = 58; // Must match the <circle r="58"> in the template.
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 const STATUS_CHART_COLORS: Record<ApplicationStatus, string> = {
+  Saved: 'var(--color-text-muted)',
   Applied: 'var(--color-info)',
   Interviewing: 'var(--color-warning)',
   Offer: 'var(--color-success)',
@@ -86,6 +87,7 @@ export class DashboardComponent {
     }
 
     const counts: Array<{ status: ApplicationStatus; count: number }> = [
+      { status: 'Saved', count: this.countByStatus('Saved') },
       { status: 'Applied', count: this.appliedCount() },
       { status: 'Interviewing', count: this.interviewingCount() },
       { status: 'Offer', count: this.offerCount() },

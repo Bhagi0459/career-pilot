@@ -59,6 +59,7 @@ var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "CareerPilot.Client";
 builder.Services.AddSingleton<ITokenService, TokenService>();
 
 // Ai:ApiKey is optional: without it the AI endpoints answer 503 and the rest of the app is unaffected.
+builder.Services.AddSingleton<IGoogleTokenVerifier, GoogleTokenVerifier>();
 builder.Services.AddHttpClient<ILlmClient, LlmClient>(client => client.Timeout = TimeSpan.FromSeconds(45));
 builder.Services.AddScoped<CareerAgent>();
 

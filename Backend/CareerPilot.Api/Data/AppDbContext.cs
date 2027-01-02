@@ -19,6 +19,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<User>(entity =>
         {
             entity.HasIndex(u => u.Email).IsUnique();
+            entity.HasIndex(u => u.GoogleSubject).IsUnique();
+            entity.Property(u => u.GoogleSubject).HasMaxLength(255);
             entity.Property(u => u.DisplayName).HasMaxLength(100).IsRequired();
         });
 

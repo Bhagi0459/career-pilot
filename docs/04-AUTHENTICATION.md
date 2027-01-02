@@ -258,4 +258,23 @@ just means "do we have *any* stored session," not "is the access token specifica
 right now" (that's the interceptor's job, reactively, per request). If there's no session at all,
 the guard redirects to `/login` before the page ever renders.
 
+## Google sign-in
+
+The Google button hands the browser an ID token, which the browser posts to `POST /api/auth/google`.
+`GoogleTokenVerifier` checks Google's signature, the audience (our client ID) and that the email is
+verified. Then one of three things happens:
+
+| Situation | Result |
+|---|---|
+| This Google account is already linked | Signed in |
+| The email belongs to a password account | `409`; the user enters their password once to link the two |
+| The email is new | An account is created |
+
+The password step matters: sign-up does not verify email addresses, so linking on a matching email
+alone could join two different people. Unique indexes on `Email` and `GoogleSubject` block
+duplicates even if two requests arrive together.
+
+The client ID is public. Set the same value in `environment.ts`, `environment.prod.ts` and
+`Google:ClientId` in `appsettings.json`. While it is empty the button is hidden.
+
 Next: [05-FRONTEND.md](./05-FRONTEND.md) — Angular, and Signals explained in depth.

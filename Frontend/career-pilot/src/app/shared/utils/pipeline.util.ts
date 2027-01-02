@@ -87,11 +87,13 @@ export interface Insights {
 
 /** Summarises the pipeline. "Interviewed" also counts rejections that got as far as an interview. */
 export function buildInsights(
-  applications: JobApplication[],
+  all: JobApplication[],
   interviews: Interview[],
   weekCount = 8,
   now = new Date()
 ): Insights {
+  // A saved job hasn't been sent, so it would drag every rate down.
+  const applications = all.filter((a) => a.status !== 'Saved');
   const withInterview = new Set(interviews.filter((i) => i.status !== 'Cancelled').map((i) => i.jobApplicationId));
   const reached = (a: JobApplication) =>
     a.status === 'Interviewing' || a.status === 'Offer' || withInterview.has(a.id);

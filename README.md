@@ -18,7 +18,7 @@ CareerPilot is a self-directed, production-grade project built end to end: an An
 - Track job applications, companies, recruiters, interview stages, and follow-up reminders in one
   dashboard
 - One-click demo: every visitor gets their own temporary account with sample data
-- Drag-and-drop Kanban board (Applied, Interviewing, Offer, Rejected) with a keyboard and touch
+- Drag-and-drop Kanban board (Saved, Applied, Interviewing, Offer, Rejected) with a keyboard and touch
   alternative on every card
 - AI toolkit: fill the application form from a pasted job post, compare a resume with a job
   description, prepare interview questions, and draft a follow-up email
@@ -32,6 +32,7 @@ CareerPilot is a self-directed, production-grade project built end to end: an An
 - Offer Comparison view once you have more than one application at the offer stage
 - JWT-authenticated accounts (short-lived access token + rotating refresh token) with secure
   password-reset token flow, and rate limiting on every public auth endpoint
+- Optional Google sign-in. An email address can only ever have one account
 - RxJS-driven search and filtering across applications
 - Signals-based reactive UI state with computed derived values
 - Light/dark theming, motion that respects the OS "reduce motion" setting

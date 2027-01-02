@@ -21,6 +21,16 @@ public sealed class LoginRequest
 
     [Required, MaxLength(128)]
     public string Password { get; init; } = string.Empty;
+
+    /// <summary>Set when signing in to connect a Google account that has the same email.</summary>
+    [MaxLength(4096)]
+    public string? GoogleCredential { get; init; }
+}
+
+public sealed class GoogleSignInRequest
+{
+    [Required, MaxLength(4096)]
+    public string Credential { get; init; } = string.Empty;
 }
 
 public record AuthResponse(string Token, string RefreshToken, string Email, string DisplayName, DateTime ExpiresAt);
