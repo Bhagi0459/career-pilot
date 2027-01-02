@@ -1,15 +1,15 @@
 <div class="auth" [class.auth-swapped]="page() === 'register'">
-  <aside class="panel">
+  <app-flight-scene class="sky" [centre]="narrow ? 0.5 : page() === 'register' ? 0.69 : 0.31" />
+
+  <div class="intro">
     <a routerLink="/welcome" class="brand">CareerPilot</a>
-    <div class="board" aria-hidden="true">
-      @for (tile of tiles(); track tile.key) {
-        <span class="tile" [style.animation-delay.ms]="tile.delay">{{ tile.letter }}</span>
-      }
+    <div>
+      <p class="headline">{{ scene().headline }}</p>
+      <p class="line">{{ scene().line }}</p>
     </div>
-    <p class="line">{{ scene().line }}</p>
-  </aside>
+  </div>
 
   <main class="side">
-    <router-outlet />
+    <div class="panel"><router-outlet /></div>
   </main>
 </div>

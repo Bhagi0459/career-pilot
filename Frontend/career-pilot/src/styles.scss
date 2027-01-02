@@ -661,16 +661,45 @@ table.data-table {
 }
 
 // The signed-out pages sit inside the auth shell, which supplies the background and the panel.
-.auth-page {
-  display: flex;
-  justify-content: center;
-  padding: var(--space-lg);
-  animation: fadeInUp 0.45s 0.2s ease both;
+// Between the signed-out pages the card turns over like a real one, while the scene behind keeps moving.
+::view-transition-old(root) {
+  display: none;
 }
 
-.auth-card {
-  width: 100%;
-  max-width: 400px;
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(auth-card) {
+  animation-duration: 0.9s;
+  animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+::view-transition-old(auth-card),
+::view-transition-new(auth-card) {
+  height: 100%;
+  mix-blend-mode: normal;
+  backface-visibility: hidden;
+}
+
+::view-transition-old(auth-card) {
+  animation: card-away 0.45s ease-in both;
+}
+
+::view-transition-new(auth-card) {
+  animation: card-in 0.45s 0.45s ease-out both;
+}
+
+@keyframes card-away {
+  to {
+    transform: perspective(1100px) rotateY(-90deg) scale(0.9);
+  }
+}
+
+@keyframes card-in {
+  from {
+    transform: perspective(1100px) rotateY(90deg) scale(0.9);
+  }
 }
 
 .auth-title {

@@ -9,7 +9,7 @@ import { AuthShellComponent } from './auth-shell.component';
 class BlankComponent {}
 
 describe('AuthShellComponent', () => {
-  it('swaps sides and replaces only the letters that differ', async () => {
+  it('swaps sides without restarting the flight', async () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: AuthService, useValue: { warmUp: () => undefined } },
@@ -27,14 +27,13 @@ describe('AuthShellComponent', () => {
     });
     const harness = await RouterTestingHarness.create('/login?registered=true');
     const root = harness.fixture.nativeElement as HTMLElement;
-    const board = () => root.querySelector('.board')!.textContent!.replace(/\s+/g, ' ').trim();
-    const blank = root.querySelectorAll('.tile')[7];
+    const scene = root.querySelector('app-flight-scene');
     expect(root.querySelector('.auth-swapped')).toBeNull();
-    expect(board().replace(/ /g, '')).toBe('WELCOMEBACK');
+    expect(root.querySelector('.headline')!.textContent).toBe('Welcome back');
 
     await harness.navigateByUrl('/register');
     expect(root.querySelector('.auth-swapped')).not.toBeNull();
-    expect(board().replace(/ /g, '')).toBe('YOURNEXTJOB');
-    expect(root.querySelectorAll('.tile')[7]).toBe(blank);
+    expect(root.querySelector('.headline')!.textContent).toBe('Your next job');
+    expect(root.querySelector('app-flight-scene')).toBe(scene);
   });
 });
